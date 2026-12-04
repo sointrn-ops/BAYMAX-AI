@@ -69,6 +69,18 @@ h1 em{display:block;color:#d58b9c;font-weight:500}
 <div class="hint">DRAG TO ROTATE · SCROLL TO ZOOM</div>
 <div class="panel" id="notePanel"><div class="panel-card"><small>A NOTE FOR YOU</small><h2>برای تو</h2><p id="noteText">بعضی زیبایی‌ها را نمی‌شود در کلمه‌ها جا داد؛ پس این بار، به جای حرف‌ها، برایت گل آوردم.</p><div class="signature">— with love</div><button class="btn close" id="closeMessage">BACK TO THE FLOWERS</button></div></div>
 <div id="error">مدل گل بارگذاری نشد. اتصال اینترنت را بررسی کن.</div>
+<script>
+(()=>{
+ const loading=document.getElementById('loading');
+ const errorBox=document.getElementById('error');
+ let settled=false;
+ const fail=(message)=>{if(settled)return;settled=true;loading.classList.add("done");errorBox.textContent=message;errorBox.style.display="block";};
+ window.__lilyLoaded=()=>{if(settled)return;settled=true;clearTimeout(window.__lilyTimer);loading.classList.add("done");};
+ window.__lilyTimer=setTimeout(()=>fail("بارگذاری گل‌ها بیشتر از حد معمول طول کشید؛ احتمالاً کتابخانه سه‌بعدی یا فایل مدل دریافت نمی‌شود."),15000);
+ window.addEventListener("error",e=>{if(!settled&&e.message)fail("خطا در اجرای سه‌بعدی: "+e.message);});
+ window.addEventListener("unhandledrejection",e=>{if(!settled)fail("خطا در بارگذاری سه‌بعدی: "+String(e.reason||"نامشخص"));});
+})();
+</script>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -166,9 +178,9 @@ function createBouquet(source){
 }
 loader.load('./models/lily.glb',g=>{
  createBouquet(g.scene);
- document.getElementById('loading').classList.add('done');
+ window.__lilyLoaded();
 },undefined,e=>{
- console.error(e);document.getElementById('loading').classList.add('done');document.getElementById('error').style.display='block';
+ console.error(e);window.__lilyLoaded();document.getElementById('error').textContent='مدل گل دریافت شد اما خواندن آن ناموفق بود: '+(e.message||'خطای فایل مدل');document.getElementById('error').style.display='block';
 });
 const dust=new THREE.Group();scene.add(dust);
 for(let i=0;i<70;i++){
