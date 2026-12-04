@@ -271,6 +271,13 @@
       ctx.stroke();
     }
 
+    // Seeded texture randomness must be initialized before drawing the velvet fibers.
+    let seed = 101;
+    function prng() {
+      seed = (seed * 9301 + 49297) % 233280;
+      return seed / 233280.0;
+    }
+
     // Dense velvet grain and fine directional fibers across the hot-pink surface.
     if (variant === 'hot_pink') {
       for (let n = 0; n < 18000; n++) {
@@ -285,12 +292,6 @@
     }
 
     // Fine, sparse papillae concentrated toward the throat of each tepal
-    let seed = 101;
-    function prng() {
-      seed = (seed * 9301 + 49297) % 233280;
-      return seed / 233280.0;
-    }
-
     for (let s = 0; s < 42; s++) {
       const px = (0.18 + 0.38 * prng()) * W;
       const pySide = prng() < 0.5 ? -1 : 1;
