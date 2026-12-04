@@ -1,25 +1,88 @@
 <!doctype html>
-<html lang="en">
+<html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<meta name="description" content="A quiet, botanical 3D study of ivory-white and crimson lilies in motion.">
+<meta name="description" content="A small bouquet, with a heartfelt message.">
 <meta name="color-scheme" content="dark">
-<title>LILY NOIR</title>
+<title>برای تو | LILY NOIR</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Vazirmatn:wght@300;400;500&display=swap');
 *{box-sizing:border-box}
 html,body,#canvas-container{width:100%;height:100%;margin:0;overflow:hidden;background:#000}
-body{position:fixed;inset:0}
+body{position:fixed;inset:0;color:#f5eee9;font-family:'Vazirmatn',sans-serif}
 #canvas-container{position:absolute;inset:0;background:radial-gradient(ellipse 70% 65% at 50% 45%,#080608 0%,#030203 58%,#000 100%)}
-#webgl-canvas{display:block;width:100%;height:100%;outline:0;touch-action:pan-y}
+#webgl-canvas{display:block;width:100%;height:100%;outline:0;touch-action:pan-y;opacity:0;transition:opacity 1.8s ease}
 #portrait-frame-guide{display:none!important}
+#intro{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:28px;background:radial-gradient(ellipse at 50% 48%,#10090d 0%,#050305 48%,#000 78%);transition:opacity 1.4s ease,visibility 1.4s ease}
+#intro.gone{opacity:0;visibility:hidden;pointer-events:none}
+.intro-inner{width:min(100%,520px);text-align:center;transform:translateY(0);transition:transform 1.4s ease}
+.eyebrow{font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:.34em;color:#a98b91;margin-bottom:32px;direction:ltr}
+.flower-mark{width:44px;height:44px;margin:0 auto 28px;border:1px solid #6f414e;border-radius:50%;display:grid;place-items:center;color:#d9b8bf;font-size:19px}
+h1{font-weight:300;font-size:clamp(27px,6vw,42px);line-height:1.9;margin:0 0 10px;letter-spacing:-.04em}
+.intro-copy{font-size:13px;font-weight:300;line-height:2.4;color:#a99da1;margin:0 auto 34px}
+#reveal-btn{border:1px solid #8a5967;background:transparent;color:#f1dfe3;padding:13px 30px;border-radius:2px;font:400 12px 'Vazirmatn',sans-serif;cursor:pointer;transition:background .3s,border-color .3s}
+#reveal-btn:hover{background:#29131c;border-color:#c08a99}
+#signature{position:fixed;z-index:3;bottom:calc(26px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;opacity:0;transform:translateY(8px);transition:opacity 1.2s ease,transform 1.2s ease;pointer-events:none}
+#signature.visible{opacity:1;transform:translateY(0);pointer-events:auto}
+#letter-btn{background:rgba(0,0,0,.42);border:1px solid rgba(195,151,162,.42);color:#e8d5d9;padding:10px 19px;font:300 11px 'Vazirmatn',sans-serif;letter-spacing:.02em;cursor:pointer;backdrop-filter:blur(8px)}
+#letter{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s;backdrop-filter:blur(8px)}
+#letter.open{opacity:1;visibility:visible}
+.letter-paper{width:min(100%,420px);padding:38px 28px 30px;border:1px solid #573541;background:linear-gradient(145deg,#160d12,#090609);text-align:center;box-shadow:0 24px 90px #000}
+.letter-kicker{font:10px 'DM Sans',sans-serif;letter-spacing:.28em;color:#a77b87;direction:ltr}
+.letter-paper p{font-size:14px;line-height:2.6;font-weight:300;color:#e5d7da;margin:24px 0}
+#close-letter{border:0;border-top:1px solid #51313b;background:none;color:#b997a0;padding:13px 24px 0;font:11px 'Vazirmatn',sans-serif;cursor:pointer}
+@media(max-height:600px){.eyebrow{margin-bottom:15px}.flower-mark{margin-bottom:12px}h1{font-size:27px}.intro-copy{margin-bottom:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
-<div id="canvas-container"><canvas id="webgl-canvas" role="img" aria-label="Three-dimensional bouquet of ivory-white and deep crimson lilies, gently moving against a black background"></canvas><div id="portrait-frame-guide"></div></div>
+<div id="canvas-container"><canvas id="webgl-canvas" role="img" aria-label="دسته‌گلی سه‌بعدی از لیلیوم‌های سفید و زرشکی، در حال حرکت آرام روی پس‌زمینه‌ای مشکی"></canvas><div id="portrait-frame-guide"></div></div>
+
+<section id="intro" aria-label="پیش‌درآمد هدیه">
+  <div class="intro-inner">
+    <div class="eyebrow">A LITTLE GIFT · LILY NOIR</div>
+    <div class="flower-mark" aria-hidden="true">✳</div>
+    <h1>این گل‌ها برای تو هستند</h1>
+    <p class="intro-copy">شاید ساده باشند، اما با تمامِ مهر<br>به یاد تو انتخاب شده‌اند.</p>
+    <button id="reveal-btn" type="button">دیدن گل‌ها</button>
+  </div>
+</section>
+
+<div id="signature"><button id="letter-btn" type="button">یک پیام کوچک برای تو</button></div>
+
+<div id="letter" role="dialog" aria-modal="true" aria-labelledby="letter-title">
+  <div class="letter-paper">
+    <div class="letter-kicker" id="letter-title">A NOTE FOR YOU</div>
+    <p>بعضی آدم‌ها، بی‌آنکه خودشان بدانند،<br>به روزهای معمولی رنگ و معنا می‌دهند.<br>این گل‌ها فقط بهانه‌ای کوچک‌اند<br>برای گفتنِ اینکه حضورت ارزشمند است.<br>امیدوارم همیشه دلت به زیبایی همین گل‌ها باشد.</p>
+    <button id="close-letter" type="button">بستن</button>
+  </div>
+</div>
+
 <script src="three.min.js"></script>
 <script src="OrbitControls.js"></script>
 <script src="lily_botanical.js"></script>
+<script>
+(() => {
+  const intro = document.getElementById('intro');
+  const canvas = document.getElementById('webgl-canvas');
+  const signature = document.getElementById('signature');
+  const letter = document.getElementById('letter');
+  document.getElementById('reveal-btn').addEventListener('click', () => {
+    intro.classList.add('gone');
+    canvas.style.opacity = '1';
+    window.setTimeout(() => signature.classList.add('visible'), 950);
+  });
+  document.getElementById('letter-btn').addEventListener('click', () => letter.classList.add('open'));
+  document.getElementById('close-letter').addEventListener('click', () => letter.classList.remove('open'));
+  letter.addEventListener('click', event => {
+    if (event.target === letter) letter.classList.remove('open');
+  });
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Escape') letter.classList.remove('open');
+  });
+})();
+</script>
 </body>
 </html>
