@@ -30,10 +30,48 @@
 .loading{position:fixed;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);font:500 12px "DM Sans",sans-serif;letter-spacing:.16em;color:#9e6675;opacity:0;transition:.3s;pointer-events:none}.loading.show{opacity:1}
 @media(max-width:600px){.topbar{top:13px;left:14px;right:14px}.envelope-stage{height:320px;width:300px}.envelope{width:260px;height:170px}.env-flap{height:96px}.glass{padding:29px 24px 25px}.glass p{font-size:15px}.signature{text-align:center}.footer-note{bottom:12px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+
+/* CINEMATIC DETAIL PASS */
+:root{--ink:#43232f;--muted:#98717d;--rose:#98243f}
+body:before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 30%,rgba(108,43,65,.09) 100%),linear-gradient(90deg,rgba(255,255,255,.16),transparent 25%,transparent 75%,rgba(255,255,255,.16))}
+.ambient{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.ambient:before,.ambient:after{content:"";position:absolute;width:38vw;height:38vw;min-width:260px;min-height:260px;border-radius:50%;filter:blur(70px);opacity:.28;animation:orb 15s ease-in-out infinite alternate}
+.ambient:before{background:#e5a9b9;left:-12vw;top:15vh}.ambient:after{background:#d9b2b9;right:-14vw;bottom:2vh;animation-delay:-7s}
+@keyframes orb{to{transform:translate(7vw,-5vh) scale(1.18)}}
+.topbar:after{content:"";position:absolute;left:0;right:0;top:57px;height:1px;background:linear-gradient(90deg,transparent,#d8b8bf88,transparent)}
+.brand{letter-spacing:.31em;font-size:10px}.brand:before{content:"✳";font-size:13px;margin-left:10px;color:#b56d80}
+.intro{background:radial-gradient(ellipse at 50% 46%,rgba(255,255,255,.24),transparent 60%),linear-gradient(145deg,rgba(255,249,245,.94),rgba(243,220,225,.93))}
+.intro-inner{position:relative}.intro-inner:before{content:"";position:absolute;inset:25px -20px -20px;border:1px solid #fff9;border-radius:48% 48% 28px 28px;pointer-events:none;opacity:.65}
+.eyebrow{font-size:9px;letter-spacing:.38em;margin-bottom:18px}.eyebrow:before,.eyebrow:after{content:"";display:inline-block;width:25px;height:1px;vertical-align:middle;background:#d3a6b0;margin:0 12px}
+.envelope-stage{filter:drop-shadow(0 22px 30px rgba(104,43,62,.13))}
+.envelope{transform:translateX(-50%) rotate(-1deg);transition:transform .7s}.envelope:hover{transform:translateX(-50%) rotate(0) translateY(-4px)}
+.env-body{background:linear-gradient(135deg,#f9e4e6 0%,#edc0ca 52%,#d99cac 100%);box-shadow:0 28px 55px #77384a30,inset 0 1px 0 #fff}
+.env-body:after{content:"";position:absolute;inset:8px;border:1px solid #fff8;border-radius:6px;pointer-events:none}
+.env-flap{background:linear-gradient(145deg,#f8dce2,#d990a3);filter:drop-shadow(0 5px 5px #8c4c5a20)}
+.seal{width:53px;height:53px;border:1px solid #f9dbe2;outline:1px solid #a34a62;outline-offset:3px;background:radial-gradient(circle at 35% 25%,#d86f89,#98233f 75%);font-size:20px}
+.photo-card{border:1px solid #fff;box-shadow:0 20px 50px #57283a40,0 0 0 5px #fff8}
+.intro-copy{font-size:14px;letter-spacing:.01em}.caption{letter-spacing:.34em}
+.primary{letter-spacing:.02em;background:linear-gradient(110deg,#7f1835,#b43c5b 55%,#d77b91);box-shadow:0 12px 30px #a72c4b35,inset 0 1px 0 #ffffff66}
+#message-card{bottom:8%;width:min(90vw,570px);perspective:900px}
+.glass{position:relative;overflow:hidden;padding:44px 48px 36px;border-radius:3px 28px 3px 28px;background:linear-gradient(135deg,rgba(255,252,249,.88),rgba(255,242,242,.68));border:1px solid #fff;box-shadow:0 35px 100px #55243824,0 0 0 8px #fff2,inset 0 0 35px #fff8;animation:cardIn .8s cubic-bezier(.2,.8,.2,1) both}
+.glass:before{content:"";position:absolute;inset:12px;border:1px solid #dcb9c055;pointer-events:none}
+.glass:after{content:"✿";position:absolute;top:13px;left:20px;color:#c58a98;font-size:19px;opacity:.55}
+@keyframes cardIn{from{opacity:0;transform:translateY(25px) rotateX(7deg)}to{opacity:1;transform:none}}
+.small-label{letter-spacing:.4em;font-size:8px}.glass h1{font-size:clamp(38px,7vw,56px);text-shadow:0 4px 20px #a72c4b18}.glass p{max-width:38ch;font-size:16px;line-height:2.1}.signature{border-top:1px solid #e8d4d8;padding-top:15px;margin-top:22px}
+.flowers-button{letter-spacing:.03em;padding:13px 27px;background:#fff8;border-color:#c995a2}
+.footer-note{letter-spacing:.38em;font-size:8px}.footer-note:before,.footer-note:after{content:"";display:inline-block;width:32px;height:1px;background:#d4a9b2;vertical-align:middle;margin:0 13px}
+.panel{border-radius:4px 24px 4px 24px;box-shadow:0 30px 100px #31121f55,inset 0 0 0 7px #fff}.panel h2{font-size:29px}.field input:focus,.field textarea:focus{border-color:#c77d91;box-shadow:0 0 0 3px #dca9b522}
+.petal{position:fixed;z-index:4;top:-35px;width:13px;height:19px;border-radius:90% 5% 90% 5%;background:linear-gradient(145deg,#fff3f3,#d88b9d);opacity:0;pointer-events:none;filter:drop-shadow(0 2px 3px #73384a22);animation:petalFall var(--dur) linear forwards}
+@keyframes petalFall{0%{opacity:0;transform:translate3d(0,-5vh,0) rotate(0)}12%{opacity:.8}85%{opacity:.65}100%{opacity:0;transform:translate3d(var(--drift),110vh,0) rotate(650deg)}}
+.spark{position:fixed;z-index:4;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 10px 3px #fff8;pointer-events:none;animation:twinkle 3s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:.9;transform:scale(1.5)}}
+body.flowers .footer-note{opacity:1}
+#scene canvas{filter:drop-shadow(0 24px 35px #6d283c24)}
+@media(max-width:600px){.glass{padding:34px 27px 29px}.glass p{font-size:14px}.intro-inner:before{inset:30px -8px -12px}.footer-note:before,.footer-note:after{width:14px;margin:0 7px}}
 </style>
 </head>
 <body>
-<div id="scene"></div><div class="grain"></div>
+<div id="scene"></div><div class="grain"></div><div class="ambient" aria-hidden="true"></div>
 <header class="topbar"><div class="brand">A LITTLE GIFT · 001</div><div class="tools"><button class="tool" id="customize" aria-label="شخصی‌سازی">✎</button><button class="tool" id="theme" aria-label="تغییر حالت">☾</button></div></header>
 <section class="intro" id="intro"><div class="intro-inner"><div class="eyebrow">Something special is waiting</div><div class="envelope-stage"><div class="envelope" id="envelope" role="button" tabindex="0" aria-label="باز کردن پاکت"><div class="env-letter"></div><div class="env-body"></div><div class="env-flap"></div><div class="seal">♥</div><div class="photo-card" id="photo-card"><div class="photo-art"><div class="photo-placeholder" id="photo-placeholder">A memory<br>to keep</div><img id="photo-preview" alt="تصویر یادگاری"></div></div></div></div><p class="intro-copy" id="intro-copy">یک هدیه کوچک برای تو آماده شده… روی پاکت بزن.</p><div class="caption" id="caption">MADE WITH CARE, JUST FOR YOU</div><button class="primary reveal" id="reveal">باز کردن هدیه</button></div></section>
 <section id="message-card"><div class="glass"><div class="small-label">A NOTE FROM THE HEART</div><h1 id="gift-title">برای تو</h1><p id="gift-message">بعضی حس‌ها را نمی‌شود با کلمه‌ها گفت…</p><div class="signature" id="gift-signature">— با مهر</div><button class="flowers-button" id="show-flowers">دیدن دسته‌گل</button></div></section>
@@ -41,19 +79,27 @@
 <section class="panel-wrap" id="panel-wrap"><div class="panel" role="dialog" aria-modal="true"><div class="panel-head"><h2>Personalize your gift</h2><button class="close" id="close">✕</button></div><label class="field"><span>Photo</span><div class="upload">انتخاب عکس<input type="file" id="photo-file" accept="image/*"></div></label><label class="field"><span>Title</span><input id="title-input" maxlength="80" placeholder="برای تو"></label><label class="field"><span>Message</span><textarea id="message-input" rows="4" maxlength="700" placeholder="پیامت را بنویس…"></textarea></label><label class="field"><span>Signature</span><input id="signature-input" maxlength="60" placeholder="— با مهر"></label><div class="actions"><button class="secondary" id="reset">بازنشانی</button><button class="primary" id="preview">پیش‌نمایش</button></div><button class="primary" style="width:100%;margin-top:12px" id="create-link">ساخت لینک هدیه</button><div class="share-result" id="share-result" hidden><div>این لینک را برای مخاطبت بفرست:</div><input id="share-link" readonly><button class="secondary" id="copy-link">کپی لینک</button></div></div></section>
 <div class="toast" id="toast"></div>
 <script type="module">
+
 const $=id=>document.getElementById(id);
+(function atmosphere(){
+ const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;if(reduced)return;
+ for(let i=0;i<24;i++){const s=document.createElement("i");s.className="spark";s.style.left=(Math.random()*100)+"%";s.style.top=(Math.random()*100)+"%";s.style.animationDelay=(-Math.random()*4)+"s";s.style.animationDuration=(2.5+Math.random()*4)+"s";document.body.appendChild(s)}
+ let petalTimer;function petals(count=15){for(let i=0;i<count;i++){const p=document.createElement("i");p.className="petal";p.style.left=(Math.random()*100)+"%";p.style.setProperty("--dur",(7+Math.random()*7)+"s");p.style.setProperty("--drift",((Math.random()-.5)*35)+"vw");p.style.animationDelay=(Math.random()*2)+"s";p.style.transform="scale("+(0.55+Math.random()*.9)+")";document.body.appendChild(p);setTimeout(()=>p.remove(),16000)}}
+ window.releasePetals=petals;petalTimer=setInterval(()=>{if(document.body.classList.contains("flowers"))petals(2)},4200);
+})();
+
 const defaults={title:"برای تو",message:"بعضی حس‌ها را نمی‌شود با کلمه‌ها گفت…\nامیدوارم هر روزت به زیبایی شکوفه‌ها باشد.",signature:"— با مهر"};
 const params=new URLSearchParams(location.search),state={...defaults};
 for(const key of Object.keys(defaults))if(params.has(key))state[key]=params.get(key);
 function renderText(){$("gift-title").textContent=state.title;$("gift-message").textContent=state.message;$("gift-signature").textContent=state.signature}renderText();
 let step=0;
-function openEnvelope(){if(step!==0)return;step=1;$("envelope").classList.add("open");$("photo-card").classList.add("show");$("intro-copy").textContent="یک خاطره کوچک، برای شروع این هدیه."}
-function liftPhoto(){if(step!==1)return;step=2;$("photo-card").classList.add("upright");$("caption").classList.add("visible");$("intro-copy").textContent="آماده‌ای؟ هدیه‌ات منتظر توست.";$("reveal").classList.add("visible")}
+function openEnvelope(){if(step!==0)return;step=1;window.releasePetals?.(18);$("envelope").classList.add("open");$("photo-card").classList.add("show");$("intro-copy").textContent="یک خاطره کوچک، برای شروع این هدیه."}
+function liftPhoto(){if(step!==1)return;step=2;window.releasePetals?.(10);$("photo-card").classList.add("upright");$("caption").classList.add("visible");$("intro-copy").textContent="آماده‌ای؟ هدیه‌ات منتظر توست.";$("reveal").classList.add("visible")}
 $("envelope").addEventListener("click",()=>step===0?openEnvelope():liftPhoto());
 $("envelope").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();step===0?openEnvelope():liftPhoto()}});
 $("photo-card").addEventListener("click",liftPhoto);
 $("reveal").addEventListener("click",()=>{$("intro").classList.add("gone");$("message-card").classList.add("visible")});
-$("show-flowers").addEventListener("click",()=>{$("message-card").classList.remove("visible");document.body.classList.add("flowers");startFlowers()});
+$("show-flowers").addEventListener("click",()=>{$("message-card").classList.remove("visible");document.body.classList.add("flowers");window.releasePetals?.(34);startFlowers()});
 document.documentElement.dataset.theme=localStorage.getItem("lily-theme")||"light";
 $("theme").textContent=document.documentElement.dataset.theme==="dark"?"☀":"☾";
 $("theme").addEventListener("click",()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=t;localStorage.setItem("lily-theme",t);$("theme").textContent=t==="dark"?"☀":"☾";document.body.style.background=t==="dark"?"radial-gradient(ellipse at 50% 5%,#3b202b,#170d13 75%)":""});
