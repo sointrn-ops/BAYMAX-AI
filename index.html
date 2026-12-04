@@ -103,9 +103,12 @@ async function main(){
    // Each source model is already a complete upright lily stem:
    // three open blooms, two buds and natural leaves. Keep its local
    // ground offset intact by placing each clone inside its own group.
+   // Three complete lilies make a compact, upright florist-style bouquet.
+   // Keep the stems close together so the foliage reads as one natural bundle.
    const positions=[
-    [-.78,0,-.55,.88,-.24],[-.40,0,.24,.98,-.10],
-    [0,0,-.18,1.04,.02],[.43,0,.30,.96,.15],[.80,0,-.46,.86,.27]
+    [-.34,0,.08,.91,-.09],
+    [0,0,-.12,1.04,0],
+    [.34,0,.10,.92,.09]
    ];
    positions.forEach(([x,y,z,scale,lean],i)=>{
     const stem=new THREE.Group();
@@ -123,7 +126,7 @@ async function main(){
      const tint=mat=>{
       const m=mat.clone();
       if(m.color && m.color.r>.55 && m.color.g>.35){
-       if(i===1||i===4||i===6){m.color.set('#a7193d');if(m.emissive)m.emissive.set('#25030b')}
+       if(i===0||i===2){m.color.set('#a7193d');if(m.emissive)m.emissive.set('#25030b')}
        else {m.color.set('#fff8f4')}
       }
       return m;
