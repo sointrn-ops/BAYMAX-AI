@@ -95,18 +95,30 @@ function makePetalGeometry(){
 const petalGeo=makePetalGeometry();
 
 function makeFuzz(parent,petalIndex){
- let seed=petalIndex*913+77;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
- const pts=[];
- for(let i=0;i<560;i++){
-  const u=.08+rand()*.86,v=rand()*2-1;
+ // Fine tapered fibers follow the petal surface; avoid the dotted look of the previous version.
+ let seed=petalIndex*913+77;
+ const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ const verts=[],colors=[];
+ const pale=new THREE.Color(0xffd5e5),pink=new THREE.Color(0xff8dbb);
+ for(let i=0;i<1150;i++){
+  const u=.07+rand()*.87,v=(rand()*2-1)*.94;
   const w=.49*Math.pow(Math.sin(Math.PI*u),.72)*(.76+.24*u);
-  const x=u*1.52,y=v*w,z=.16*Math.sin(Math.PI*u)+.18*v*v*Math.sin(Math.PI*u)+.13*Math.pow(u,4);
-  const len=.018+rand()*.035;
-  pts.push(x,y,z,x+(.004+rand()*.008),y+(rand()-.5)*.012,z+len);
+  const x=u*1.52,y=v*w;
+  const z=.16*Math.sin(Math.PI*u)+.18*v*v*Math.sin(Math.PI*u)+.13*Math.pow(u,4)+.006;
+  const len=.018+rand()*.042;
+  const spread=.002+rand()*.0025;
+  const dx=.008+rand()*.012,dy=(rand()-.5)*.012;
+  const col=rand()>.42?pale:pink;
+  const n=verts.length/3;
+  verts.push(x-spread,y,z, x+spread,y,z, x+dx,y+dy,z+len);
+  for(let k=0;k<3;k++)colors.push(col.r,col.g,col.b);
  }
- const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
- const mat=new THREE.LineBasicMaterial({color:0xffd8e8,transparent:true,opacity:.48});
- const hairs=new THREE.LineSegments(geo,mat);parent.add(hairs);
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+ geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+ geo.computeVertexNormals();
+ const mat=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,transparent:true,opacity:.66,depthWrite:false});
+ parent.add(new THREE.Mesh(geo,mat));
 }
 function curveTube(points,radius,material){
  const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));
