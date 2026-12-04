@@ -1060,18 +1060,23 @@
       for (let side = 0; side < 2; side++) {
         const edgeJ = side === 0 ? 0 : Nv - 1;
         const innerJ = side === 0 ? 1 : Nv - 2;
-        for (let i = 5; i < Nu - 5; i += 2) {
+        for (let i = 5; i < Nu - 5; i += 1) {
           const edge = P_full[i][edgeJ];
           const inner = P_full[i][innerJ];
           const across = normalize3([edge[0] - inner[0], edge[1] - inner[1], edge[2] - inner[2]]);
           const prev = P_full[i - 1][edgeJ];
           const next = P_full[i + 1][edgeJ];
           const along = normalize3([next[0] - prev[0], next[1] - prev[1], next[2] - prev[2]]);
-          for (let h = 0; h < 4; h++) {
-            const length = scale * (0.025 + hairRandom() * 0.055);
+          for (let h = 0; h < 6; h++) {
+            const length = scale * (0.018 + hairRandom() * 0.035);
             const drift = (hairRandom() - 0.5) * length * 0.7;
             const lift = (hairRandom() - 0.5) * length * 0.55;
-            const start = [edge[0], edge[1], edge[2]];
+            const edgeJitter = (hairRandom() - 0.5) * 0.014 * scale;
+            const start = [
+              edge[0] + along[0] * edgeJitter,
+              edge[1] + along[1] * edgeJitter,
+              edge[2] + along[2] * edgeJitter
+            ];
             hairPositions.push(
               start[0], start[1], start[2],
               start[0] + across[0] * length + along[0] * drift,
@@ -1084,7 +1089,7 @@
       const hairGeometry = new THREE.BufferGeometry();
       hairGeometry.setAttribute('position', new THREE.Float32BufferAttribute(hairPositions, 3));
       const hairMaterial = new THREE.LineBasicMaterial({
-        color: 0xf6d8e8, transparent: true, opacity: 0.62,
+        color: 0xffe6f2, transparent: true, opacity: 0.72,
         depthWrite: false, blending: THREE.AdditiveBlending
       });
       const marginalFuzz = new THREE.LineSegments(hairGeometry, hairMaterial);
