@@ -845,9 +845,29 @@
   function generateLanceolateLeaf(origin, stem_dir, azimuth, length, width, arch_drop, twist, wireT0, wireT1, surfT0, surfT1) {
     const Nu = 36, Nv = 17;
     const P = [], C = [], effU = [];
-    const rot = rotY(azimuth);
+    // Build the leaf in a local botanical frame aligned to its real stem tangent.
+    // The old version rotated every leaf around world-Y and ignored stem_dir,
+    // which made leaves look like flat decorative blades instead of growing from the stalk.
+    const up = [0, 1, 0];
+    const outward = [Math.cos(azimuth), 0.12, Math.sin(azimuth)];
+    const axisRaw = [
+      outward[0] * 0.84 + stem_dir[0] * 0.16,
+      outward[1] * 0.84 + stem_dir[1] * 0.16 + 0.10,
+      outward[2] * 0.84 + stem_dir[2] * 0.16
+    ];
+    const leafAxis = normalize3(axisRaw);
+    const side = normalize3([
+      up[1] * leafAxis[2] - up[2] * leafAxis[1],
+      up[2] * leafAxis[0] - up[0] * leafAxis[2],
+      up[0] * leafAxis[1] - up[1] * leafAxis[0]
+    ]);
+    const normal = normalize3([
+      leafAxis[1] * side[2] - leafAxis[2] * side[1],
+      leafAxis[2] * side[0] - leafAxis[0] * side[2],
+      leafAxis[0] * side[1] - leafAxis[1] * side[0]
+    ]);
 
-    const c_dark = [0.08, 0.27, 0.12];
+    const c_dark = [0.055, 0.22, 0.085];
     const c_mid = [0.16, 0.45, 0.19];
     const c_vein = [0.36, 0.65, 0.30];
     const c_tip = [0.24, 0.50, 0.18];
@@ -867,14 +887,13 @@
         const fold = 0.055 * width * Math.pow(Math.abs(v), 1.35) * (1.0 - 0.45 * u) - 0.025 * width * Math.pow(v, 4);
 
         const x_loc = w_prof * v * Math.cos(tw_ang) - fold * Math.sin(tw_ang);
-        const z_loc = elev + w_prof * v * Math.sin(tw_ang) + fold * Math.cos(tw_ang);
+        const n_loc = elev + w_prof * v * Math.sin(tw_ang) + fold * Math.cos(tw_ang);
         const y_loc = reach;
 
-        const rotated = matMulVec(rot, [x_loc, y_loc, z_loc]);
         rowP.push([
-          origin[0] + rotated[0],
-          origin[1] + rotated[1],
-          origin[2] + rotated[2]
+          origin[0] + side[0] * x_loc + leafAxis[0] * y_loc + normal[0] * n_loc,
+          origin[1] + side[1] * x_loc + leafAxis[1] * y_loc + normal[1] * n_loc,
+          origin[2] + side[2] * x_loc + leafAxis[2] * y_loc + normal[2] * n_loc
         ]);
 
         const midrib_mask = Math.exp(-Math.pow(v / 0.10, 2));
@@ -1309,13 +1328,15 @@
 
     // 3. Lanceolate Leaves (15 leaves)
     const leaves_spec = [
-      // A few long, alternating leaves rather than a symmetrical row of blades.
-      [0, 8, 0.55, 1.18, 0.115, 0.42, 0.28, 0.00],
-      [0, 19, 2.45, 1.06, 0.105, 0.48, -0.24, 0.24],
-      [1, 10, -2.35, 1.22, 0.115, 0.44, -0.28, 0.12],
-      [1, 22, 0.70, 0.98, 0.100, 0.42, 0.22, 0.40],
-      [2, 11, -0.45, 1.16, 0.110, 0.46, 0.25, 0.22],
-      [2, 23, 2.55, 0.92, 0.095, 0.40, -0.20, 0.52]
+      // Long, alternating true leaves attached directly to the stems.
+      [0, 8, 0.35, 1.38, 0.145, 0.50, 0.18, 0.00],
+      [0, 20, 2.65, 1.22, 0.130, 0.54, -0.22, 0.20],
+      [0, 34, 0.95, 1.05, 0.115, 0.46, 0.25, 0.32],
+      [1, 9, -2.45, 1.42, 0.145, 0.52, -0.25, 0.10],
+      [1, 24, 0.55, 1.18, 0.125, 0.48, 0.20, 0.34],
+      [1, 39, 2.75, 0.98, 0.110, 0.42, -0.18, 0.48],
+      [2, 10, -0.55, 1.30, 0.135, 0.50, 0.24, 0.18],
+      [2, 26, 2.35, 1.10, 0.120, 0.46, -0.22, 0.42]
     ];
     for (const [s_idx, u_idx, az, l_len, l_wid, arch, tw, dly] of leaves_spec) {
       const stem = stem_curves[s_idx];
