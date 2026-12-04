@@ -38,7 +38,7 @@ h1{font-weight:300;font-size:clamp(29px,6.2vw,48px);line-height:1.8;margin:0 0 1
 </style>
 </head>
 <body>
-<div id="canvas-container"><canvas id="webgl-canvas" role="img" aria-label="دسته‌گلی سه‌بعدی از لیلیوم‌های سفید و زرشکی، در حال حرکت آرام روی پس‌زمینه‌ای مشکی"></canvas><div id="portrait-frame-guide"></div></div>
+<div id="canvas-container"><canvas id="webgl-canvas" role="img" aria-label="دسته‌گلی سه‌بعدی از لیلیوم‌های صورتی طبیعی با ساقه‌ها و برگ‌های سبز روی پس‌زمینه‌ای مشکی"></canvas><div id="portrait-frame-guide"></div></div>
 
 <section id="intro" aria-label="پیش‌درآمد هدیه">
   <div class="intro-inner">
@@ -63,8 +63,8 @@ h1{font-weight:300;font-size:clamp(29px,6.2vw,48px);line-height:1.8;margin:0 0 1
 </div>
 
 <script src="three.min.js"></script>
-<script src="OrbitControls.js"></script>
-<script src="lily_botanical.js?v=stems-20261204-2"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="lily_realistic.js?v=1"></script>
 <script>
 (() => {
   const intro = document.getElementById('intro');
