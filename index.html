@@ -2,55 +2,21 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#050405">
-<title>Lily Noir — برای تو</title>
+<title>Lily Noir</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050405;color:#f8edf0}
-body{font-family:Tahoma,Arial,sans-serif}
-#experience{position:fixed;inset:0;background:#050405}
-#flower{position:absolute;inset:0;width:100%;height:100%;border:0;background:#050405;opacity:0;transition:opacity 1.1s ease}
-#flower.ready{opacity:1}
-#cover{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#28121c 0%,#10090e 45%,#030203 100%);transition:opacity 1s ease,visibility 1s ease}
-#cover.hide{opacity:0;visibility:hidden;pointer-events:none}
-.card{width:min(88vw,440px);text-align:center;padding:30px 24px}
-.kicker{font:10px Georgia,serif;letter-spacing:.34em;color:#d4a2b0;margin-bottom:32px}
-.flower-mark{font-size:38px;color:#d6a5b0;margin-bottom:18px;text-shadow:0 0 35px #b34c6b88}
-h1{font-size:clamp(28px,6vw,42px);font-weight:400;letter-spacing:.02em;margin:0 0 12px}
-p{font-size:13px;color:#cbb6bd;font-weight:300;margin:0 0 30px}
-button{border:1px solid #bd8294;background:linear-gradient(135deg,#78364b,#351522);color:#fff4f6;padding:14px 36px;font:13px Tahoma;cursor:pointer;transition:transform .2s,box-shadow .2s}
-button:hover{transform:translateY(-2px);box-shadow:0 8px 30px #a84c6c35}
-.note{font:9px Georgia,serif;letter-spacing:.28em;color:#8f707b;margin-top:24px}
-#fallback{position:fixed;z-index:2;inset:auto 12px 12px 12px;text-align:center;color:#cbb6bd;font-size:11px;opacity:0;pointer-events:none}
-#fallback a{color:#f0c4d0}
-#fallback.show{opacity:1;pointer-events:auto}
-@media(max-width:600px){.card{padding:24px 18px}}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050405}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#050405}
 </style>
 </head>
 <body>
-<main id="experience">
-  <iframe id="flower" title="Interactive 3D Oriental Lily" src="https://shubh-source.github.io/lily-animation/" allow="fullscreen; autoplay" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-</main>
-<section id="cover">
-  <div class="card">
-    <div class="kicker">A LITTLE SOMETHING FOR YOU</div>
-    <div class="flower-mark">✿</div>
-    <h1>برای تو</h1>
-    <p>یک دسته گل، برای کسی که خاص است.</p>
-    <button id="open" type="button">دیدن گل‌ها</button>
-    <div class="note">LILY NOIR · BOTANICAL EDITION</div>
-  </div>
-</section>
-<div id="fallback">اگر گل نمایش داده نشد، <a href="https://shubh-source.github.io/lily-animation/" target="_blank" rel="noopener">نسخه اصلی را مستقیم باز کن</a>.</div>
-<script>
-const frame=document.getElementById('flower');
-const cover=document.getElementById('cover');
-document.getElementById('open').addEventListener('click',()=>{
-  cover.classList.add('hide');
-  frame.classList.add('ready');
-  document.getElementById('fallback').classList.add('show');
-});
-</script>
+<iframe
+  src="https://shubh-source.github.io/lily-animation/"
+  title="3D Oriental Lily"
+  allow="fullscreen; autoplay"
+  referrerpolicy="strict-origin-when-cross-origin">
+</iframe>
 </body>
 </html>
