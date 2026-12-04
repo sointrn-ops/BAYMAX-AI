@@ -795,7 +795,7 @@
       for (let j = 0; j < Nv; j++) {
         const v = -1.0 + (2.0 * j) / (Nv - 1);
         const theta = (v + 1.0) * Math.PI;
-        const ridge = 1.0 + 0.025 * Math.cos(6.0 * theta);
+        const ridge = 1.0 + 0.009 * Math.cos(6.0 * theta);
         const rad = r * ridge;
 
         const cosTh = Math.cos(theta), sinTh = Math.sin(theta);
@@ -804,7 +804,7 @@
         const pz = cPos[2] + rad * (cosTh * n1[2] + sinTh * n2[2]);
         rowP.push([px, py, pz]);
 
-        const striation = 0.95 + 0.05 * Math.cos(6.0 * theta);
+        const striation = 0.985 + 0.015 * Math.cos(6.0 * theta);
         const cr = ((1.0 - u) * col_base[0] + u * col_tip[0]) * striation;
         const cg = ((1.0 - u) * col_base[1] + u * col_tip[1]) * striation;
         const cb = ((1.0 - u) * col_base[2] + u * col_tip[2]) * striation;
@@ -1274,10 +1274,10 @@
 
     // 1. Main Stems
     const stems_spec = [
-      // Stems share a close base, then gently fan out and curve back toward each bloom.
-      [[0.02, -2.55, 0.02], [0.30, -1.62, 0.10], [0.27, -0.42, 0.06], [0.10, 0.34, 0.10], 0.046, 0.031, 0.0, 1.3, 0.3, 2.0],
-      [[-0.04, -2.55, -0.04], [-0.30, -1.58, -0.12], [-0.34, -0.18, -0.08], [-0.14, 0.82, -0.04], 0.045, 0.030, 0.15, 1.5, 0.45, 2.2],
-      [[0.00, -2.55, -0.08], [0.08, -1.55, -0.16], [0.16, -0.28, -0.14], [0.03, 1.28, -0.10], 0.041, 0.026, 0.25, 1.7, 0.6, 2.4]
+      // Three quiet, continuous stems: gathered at the base, gently separated near each bloom.
+      [[0.00, -2.55, 0.02], [0.07, -1.70, 0.04], [0.06, -0.48, 0.05], [0.10, 0.34, 0.10], 0.043, 0.024, 0.0, 1.3, 0.3, 2.0],
+      [[-0.035, -2.55, -0.025], [-0.12, -1.68, -0.06], [-0.20, -0.32, -0.045], [-0.14, 0.82, -0.04], 0.041, 0.023, 0.15, 1.5, 0.45, 2.2],
+      [[0.025, -2.55, -0.07], [0.11, -1.68, -0.11], [0.10, -0.28, -0.12], [0.03, 1.28, -0.10], 0.039, 0.021, 0.25, 1.7, 0.6, 2.4]
     ];
 
     const stem_curves = [];
