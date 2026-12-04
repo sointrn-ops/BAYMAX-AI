@@ -225,6 +225,10 @@
     } else if (variant === 'blush_ivory') {
       cDeepR = 222; cDeepG = 70; cDeepB = 120;
       cBlushR = 248; cBlushG = 168; cBlushB = 198;
+    } else if (variant === 'ivory_white') {
+      // Predominantly ivory-white tepals with a restrained crimson throat.
+      cDeepR = 139; cDeepG = 24; cDeepB = 43;
+      cBlushR = 226; cBlushG = 154; cBlushB = 164;
     }
 
     // Radial Crimson Heart
@@ -1338,7 +1342,7 @@
         dir: [0.22, 0.50, 0.84],
         scale: 0.90,
         openness: 1.00,
-        variant: 'stargazer',
+        variant: 'ivory_white',
         rot_offset: 0.22,
         wire_t0: 1.0, wire_t1: 3.5,
         surf_t0: 1.8, surf_t1: 5.2,
@@ -1362,7 +1366,7 @@
         dir: [-0.30, 0.46, 0.83],
         scale: 0.76,
         openness: 0.82,
-        variant: 'blush_ivory',
+        variant: 'ivory_white',
         rot_offset: -0.32,
         wire_t0: 1.4, wire_t1: 4.0,
         surf_t0: 2.2, surf_t1: 5.8,
