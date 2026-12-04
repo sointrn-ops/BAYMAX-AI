@@ -60,90 +60,166 @@ h1 em{font-style:normal;color:#b8aaa0}
 const loading=document.getElementById('loader');
 const errorBox=document.getElementById('error');
 const fail=()=>{loading.classList.add('off');errorBox.classList.add('show')};
+
 async function init(){
  try{
-  const [THREE,{GLTFLoader}]=await Promise.all([import('three'),import('three/addons/loaders/GLTFLoader.js')]);
-  const scene=new THREE.Scene();scene.background=new THREE.Color(0x050505);
-  const camera=new THREE.PerspectiveCamera(32,innerWidth/innerHeight,.1,80);
-  camera.position.set(0,1.35,8.7);camera.lookAt(0,0,0);
+  const [THREE,{GLTFLoader}]=await Promise.all([
+   import('three'),
+   import('three/addons/loaders/GLTFLoader.js')
+  ]);
+
+  const scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x050505);
+
+  const camera=new THREE.PerspectiveCamera( thirtyTwo(),innerWidth/innerHeight,.1,100);
+  camera.position.set(.35,2.25,10.8);
+  camera.lookAt(.45,2.05,0);
+
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);
-  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.2;
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   document.body.appendChild(renderer.domElement);
-  scene.add(new THREE.HemisphereLight(0xece7df,0x211b19,2.1));
-  const key=new THREE.DirectionalLight(0xffe9d8,3.8);key.position.set(-3,6,5);scene.add(key);
-  const rim=new THREE.DirectionalLight(0xdce5ff,3.2);rim.position.set(4,3,-4);scene.add(rim);
-  const soft=new THREE.PointLight(0xfff4e8,18,14);soft.position.set(0,1.8,3);scene.add(soft);
-  const bouquet=new THREE.Group();scene.add(bouquet);
+
+  scene.add(new THREE.HemisphereLight(0xf5eee8,0x211715,2.0));
+  const key=new THREE.DirectionalLight(0xffe6d4,4.2);
+  key.position.set(-3,7,5);key.castShadow=true;scene.add(key);
+  const rim=new THREE.DirectionalLight(0xd8e2ff,3.0);
+  rim.position.set(4,4,-4);scene.add(rim);
+  const front=new THREE.PointLight(0xfff0e5,16,15);
+  front.position.set(1,2.7,4);scene.add(front);
+  const redGlow=new THREE.PointLight(0x7d1428,5,7);
+  redGlow.position.set(2,.8,-1.5);scene.add(redGlow);
+
+  const bouquet=new THREE.Group();
+  bouquet.position.x=.95;
+  scene.add(bouquet);
+  const stems=[];
   const loader=new GLTFLoader();
   const url=new URL('./models/lily.glb',document.baseURI).href;
+
   loader.load(url,gltf=>{
-   const source=gltf.scene;
-   source.updateMatrixWorld(true);
-   const bounds=new THREE.Box3().setFromObject(source);
+   const original=gltf.scene;
+   original.updateMatrixWorld(true);
+
+   // Convert the model to an upright, stem-down orientation and find its true base.
+   original.rotation.x=-Math.PI/2;
+   original.updateMatrixWorld(true);
+   const bounds=new THREE.Box3().setFromObject(original);
    const center=bounds.getCenter(new THREE.Vector3());
-   source.position.sub(center);
-   source.rotation.x=-Math.PI/2;
-   source.updateMatrixWorld(true);
-   const rotated=new THREE.Box3().setFromObject(source);
-   const dimensions=rotated.getSize(new THREE.Vector3());
-   const scale=4.75/Math.max(dimensions.x,dimensions.y,dimensions.z);
-   source.scale.setScalar(scale);
-   const arrangement=[
-    [-1.12,-.12,-.22,.91,-.12,false],[-.57,.05,.22,1.02,-.05,true],
-    [0,.14,-.25,1.08,0,false],[.62,.02,.22,1.0,.07,true],[1.13,-.13,-.18,.9,.13,false]
-   ];
-   function makeLilyVariant(isCrimson){
-    const flower=source.clone(true);
-    flower.traverse(node=>{
+   const height=bounds.max.y-bounds.min.y;
+   if(!Number.isFinite(height)||height<.001) throw new Error('Invalid lily model dimensions');
+   const unitScale=4.55/height;
+
+   function tintPetals(root,crimson){
+    root.traverse(node=>{
      if(!node.isMesh) return;
+     node.castShadow=true;
+     node.receiveShadow=true;
      const recolor=material=>{
-      if(!material || !material.color) return material;
+      if(!material?.color) return material;
       const m=material.clone();
       const c=m.color;
-      const max=Math.max(c.r,c.g,c.b), min=Math.min(c.r,c.g,c.b);
+      const max=Math.max(c.r,c.g,c.b);
+      const min=Math.min(c.r,c.g,c.b);
       const saturation=max===0?0:(max-min)/max;
-      // Preserve green foliage and dark details; tint pale petals only.
-      if(isCrimson && max>.48 && saturation<.42){
-       m.color.set('#a51f36');
-       if(m.emissive) m.emissive.set('#26030a');
-       m.roughness=Math.min(m.roughness??.5,.48);
+      // Only recolor pale flower surfaces; preserve leaves and natural details.
+      if(crimson && max>.42 && saturation<.48){
+       m.color.set('#a71935');
+       if(m.emissive)m.emissive.set('#26030a');
+       m.roughness=.42;
       }
+      if(m.roughness!==undefined)m.roughness=Math.max(.32,m.roughness);
       return m;
      };
      node.material=Array.isArray(node.material)?node.material.map(recolor):recolor(node.material);
     });
-    return flower;
    }
-   arrangement.forEach(([x,y,z,s,turn,isCrimson])=>{
-    const stem=new THREE.Group();const flower=makeLilyVariant(isCrimson);
-    flower.scale.multiplyScalar(s);stem.add(flower);
-    stem.position.set(x,y,z);stem.rotation.z=turn;
-    bouquet.add(stem);
+
+   // All stems meet near one tie point; the flower heads fan outward above it.
+   const layout=[
+    {x:-.10,z:-.30,s:.91,tilt:-.19,yaw:-.58,red:false,phase:.2},
+    {x:-.04,z:.20,s:1.00,tilt:-.10,yaw:.55,red:true,phase:1.1},
+    {x:.02,z:-.48,s:1.04,tilt:-.035,yaw:-.18,red:false,phase:2.0},
+    {x:.07,z:.35,s:1.02,tilt:.10,yaw:.72,red:false,phase:2.8},
+    {x:.12,z:-.05,s:1.06,tilt:.18,yaw:-.78,red:true,phase:3.7},
+    {x:.16,z:.48,s:.91,tilt:.25,yaw:.25,red:false,phase:4.5},
+    {x:.00,z:-.68,s:.86,tilt:-.27,yaw:1.0,red:true,phase:5.2}
+   ];
+
+   layout.forEach(item=>{
+    const plant=new THREE.Group();
+    const flower=original.clone(true);
+    flower.position.set(-center.x*unitScale,-bounds.min.y*unitScale,-center.z*unitScale);
+    flower.scale.setScalar(unitScale*item.s);
+    tintPetals(flower,item.red);
+    plant.add(flower);
+    plant.position.set(item.x,.02,item.z);
+    plant.rotation.z=item.tilt;
+    plant.rotation.y=item.yaw;
+    bouquet.add(plant);
+    stems.push({plant,tilt:item.tilt,phase:item.phase});
    });
-   bouquet.position.set(0,.15,0);loading.classList.add('off');
+
+   // A restrained burgundy tie gives the stems one clear bouquet silhouette.
+   const tieMaterial=new THREE.MeshStandardMaterial({color:0x641b2b,roughness:.72,metalness:.04});
+   const tie=new THREE.Mesh(new THREE.TorusGeometry(.34,.035,10,64),tieMaterial);
+   tie.rotation.x=Math.PI/2;
+   tie.position.set(0,.64,0);
+   tie.castShadow=true;
+   bouquet.add(tie);
+
+   loading.classList.add('off');
   },undefined,err=>{console.error('Lily model:',err);fail()});
-  const dustGeometry=new THREE.BufferGeometry(),dustPositions=new Float32Array(170*3);
-  for(let i=0;i<170;i++){dustPositions[i*3]=(Math.random()-.5)*11;dustPositions[i*3+1]=(Math.random()-.5)*7;dustPositions[i*3+2]=(Math.random()-.5)*5}
+
+  const dustGeometry=new THREE.BufferGeometry();
+  const dustPositions=new Float32Array(130*3);
+  for(let i=0;i<130;i++){
+   dustPositions[i*3]=(Math.random()-.5)*10;
+   dustPositions[i*3+1]=Math.random()*6;
+   dustPositions[i*3+2]=(Math.random()-.5)*4;
+  }
   dustGeometry.setAttribute('position',new THREE.BufferAttribute(dustPositions,3));
-  const dust=new THREE.Points(dustGeometry,new THREE.PointsMaterial({color:0xc9b6a4,size:.014,transparent:true,opacity:.38}));
+  const dust=new THREE.Points(dustGeometry,new THREE.PointsMaterial({color:0xc9b6a4,size:.012,transparent:true,opacity:.28}));
   scene.add(dust);
+
   let px=0,py=0,tx=0,ty=0;
-  addEventListener('pointermove',e=>{tx=(e.clientX/innerWidth-.5)*.28;ty=(e.clientY/innerHeight-.5)*.16});
-  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+  addEventListener('pointermove',e=>{
+   tx=(e.clientX/innerWidth-.5)*.16;
+   ty=(e.clientY/innerHeight-.5)*.09;
+  });
+  addEventListener('resize',()=>{
+   camera.aspect=innerWidth/innerHeight;
+   camera.updateProjectionMatrix();
+   renderer.setSize(innerWidth,innerHeight);
+   camera.position.z=innerWidth<650?12.4:10.8;
+  });
+
   const clock=new THREE.Clock();
   function frame(){
-   requestAnimationFrame(frame);const t=clock.getElapsedTime();
-   px+=(tx-px)*.025;py+=(ty-py)*.025;
-   bouquet.rotation.y=Math.sin(t*.2)*.025+px;
-   bouquet.rotation.x=py;
-   bouquet.position.y=.15+Math.sin(t*.48)*.025;
-   dust.rotation.y=t*.009;
+   requestAnimationFrame(frame);
+   const t=clock.getElapsedTime();
+   px+=(tx-px)*.025;
+   py+=(ty-py)*.025;
+   bouquet.rotation.y=Math.sin(t*.16)*.018+px;
+   bouquet.position.y=.02+Math.sin(t*.48)*.018;
+   bouquet.position.x=(innerWidth<650?.05:.95)+px*.22;
+   stems.forEach(({plant,tilt,phase})=>{
+    plant.rotation.z=tilt+Math.sin(t*.62+phase)*.012;
+    plant.rotation.x=Math.cos(t*.48+phase)*.008+py*.12;
+   });
+   dust.rotation.y=t*.007;
    renderer.render(scene,camera);
   }
   frame();
+
  }catch(e){console.error(e);fail()}
 }
+function thirtyTwo(){return 32}
 init();
 </script>
 </body>
