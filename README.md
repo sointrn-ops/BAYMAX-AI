@@ -1,15 +1,23 @@
 # Lily-Noir — White Lily Dream
 
-An interactive Three.js floral scene featuring a bouquet of white oriental lilies on a dark background.
+An interactive Three.js scene featuring a bouquet of white oriental lilies on a dark background.
+
+## Live site
+https://sointrn-ops.github.io/Lily-Noir/
 
 ## Run locally
-Use VS Code with the Live Server extension and open `index.html`. Do not open it directly with `file://`.
+1. Open this repository in VS Code.
+2. Start `index.html` with the Live Server extension.
+3. Keep an internet connection active because Three.js and the flower model are loaded from external hosts.
 
-## Model
-The scene loads the CC0 oriental lily GLB from Innerscene at runtime:
+## 3D flower model
+The page loads the CC0 oriental lily GLB from Innerscene at runtime:
 https://www.innerscene.com/tools/library/3d-parts/lily-lirio-flower-oriental-lily-stem-d422441e
 
-If the model source is unavailable or blocks cross-origin requests, the flowers will not load. The page uses Three.js modules from jsDelivr and Google Fonts.
+The model is downloaded from:
+https://www.innerscene.com/api/library/lily-lirio-flower-oriental-lily-stem-d422441e/download
 
-## Current motion
-The bouquet and individual stems sway gently; pointer movement shifts the view. The source model is static, so the petals do not independently open and close.
+If the model host is unavailable or blocks the request, the page displays a clear error instead of remaining on the loading message. Three.js modules are loaded from jsDelivr.
+
+## Motion
+The bouquet and individual stems sway gently; pointer movement subtly changes the view. The source GLB is static, so individual petals do not open and close.
