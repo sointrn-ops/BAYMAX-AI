@@ -1287,20 +1287,21 @@
     const length = 0.90 * scale;
 
     const c_green = [0.34, 0.62, 0.22];
-    const c_rose = [0.86, 0.34, 0.54];
-    const c_ivory = [0.96, 0.92, 0.90];
+    const c_rose = [0.78, 0.08, 0.34];
+    const c_ivory = [0.48, 0.70, 0.24];
 
     for (let i = 0; i < Nu; i++) {
       const u = i / (Nu - 1);
       const rowP = [], rowC = [], rowEff = [];
-      const r_prof = 0.21 * scale * (Math.pow(Math.max(0.0, Math.sin(Math.PI * Math.pow(u, 0.66))), 1.12)) * (1.0 - 0.12 * u)
-                   + 0.028 * scale * Math.pow(1.0 - u, 2);
+      const r_prof = 0.17 * scale * (Math.pow(Math.max(0.0, Math.sin(Math.PI * Math.pow(u, 0.66))), 1.08)) * (1.0 - 0.10 * u)
+                   + 0.022 * scale * Math.pow(1.0 - u, 2);
       const Y = length * u;
 
       for (let j = 0; j < Nv; j++) {
         const v = -1.0 + (2.0 * j) / (Nv - 1);
         const theta = (v + 1.0) * Math.PI;
-        const rib = 1.0 + 0.08 * Math.cos(3.0 * theta) * Math.max(0.0, Math.sin(Math.PI * u));
+        const rib = 1.0 + 0.11 * Math.cos(3.0 * theta + 0.12) * Math.max(0.0, Math.sin(Math.PI * u))
+                   + 0.025 * Math.sin(5.0 * theta + 2.0 * u) * Math.max(0.0, Math.sin(Math.PI * u));
         const R = r_prof * rib;
 
         const px = R * Math.cos(theta);
