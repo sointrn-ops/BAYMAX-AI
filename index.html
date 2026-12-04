@@ -71,8 +71,8 @@ async function main(){
   const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
   const scene=new THREE.Scene();
   const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,100);
-  camera.position.set(0,2.15,10.8);
-  camera.lookAt(0,2.05,0);
+  camera.position.set(0,2.25,9.5);
+  camera.lookAt(0,2.1,0);
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
   renderer.setSize(innerWidth,innerHeight);
@@ -84,7 +84,8 @@ async function main(){
   scene.add(new THREE.HemisphereLight(0xffedf2,0x172016,2.1));
   const key=new THREE.DirectionalLight(0xfff3ed,3.1);key.position.set(-4,7,6);scene.add(key);
   const fill=new THREE.DirectionalLight(0xffffff,1.7);fill.position.set(4,4,5);scene.add(fill);
-  const rim=new THREE.DirectionalLight(0xb94a69,2.0);rim.position.set(1,5,-4);scene.add(rim);
+  const rim=new THREE.DirectionalLight(0xb94a69,2.4);rim.position.set(1,5,-4);scene.add(rim);
+  const bloomLight=new THREE.PointLight(0xffdce5,1.15,7);bloomLight.position.set(-1.5,3.8,2.2);scene.add(bloomLight);
   const bouquet=new THREE.Group();bouquet.position.y=-2.15;scene.add(bouquet);
   const loader=new GLTFLoader();
   loader.load('./models/lily.glb',gltf=>{
@@ -100,15 +101,17 @@ async function main(){
    source.position.y-=rotatedBounds.min.y;
    source.scale.setScalar(4.35/Math.max(rotatedSize.y,.01));
    const positions=[
-    [-.92,0,-.34,.88],[-.62,0,.24,.98],[-.28,0,-.12,1.04],
-    [.12,0,.28,1.08],[.48,0,-.22,1.0],[.78,0,.18,.94],[1.04,0,-.34,.86]
+    [-1.22,.04,-.48,.78],[-.92,.34,.18,.91],[-.66,-.02,-.26,.98],
+    [-.39,.48,.42,.88],[-.16,.12,-.48,1.02],[.13,.58,.22,.93],
+    [.43,.08,-.24,1.04],[.70,.42,.42,.91],[.96,.02,-.38,.96],
+    [1.20,.30,.16,.82],[.02,-.12,.62,.86]
    ];
    positions.forEach(([x,y,z,scale],i)=>{
     const flower=source.clone(true);
     flower.position.set(x,y,z);
     flower.scale.multiplyScalar(scale);
-    flower.rotation.y=(i-3)*.22;
-    flower.rotation.z=(i-3)*-.018;
+    flower.rotation.y=(i-5)*.19;
+    flower.rotation.z=Math.sin(i*1.7)*.055;
     flower.traverse(obj=>{
      if(!obj.isMesh)return;
      obj.castShadow=true;obj.receiveShadow=true;
