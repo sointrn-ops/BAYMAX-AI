@@ -270,35 +270,29 @@
       ctx.stroke();
     }
 
-    // 75+ Discrete Raised Botanical Papillae Glands
+    // Fine, sparse papillae concentrated toward the throat of each tepal
     let seed = 101;
     function prng() {
       seed = (seed * 9301 + 49297) % 233280;
       return seed / 233280.0;
     }
 
-    for (let s = 0; s < 75; s++) {
-      const px = (0.16 + 0.48 * prng()) * W;
+    for (let s = 0; s < 42; s++) {
+      const px = (0.18 + 0.38 * prng()) * W;
       const pySide = prng() < 0.5 ? -1 : 1;
-      const py = (0.5 + pySide * (0.06 + 0.38 * prng())) * H;
-      const rad = 3.5 + 4.5 * prng();
+      const py = (0.5 + pySide * (0.08 + 0.34 * prng())) * H;
+      const rad = 1.8 + 2.2 * prng();
 
-      // Soft crimson halo
-      ctx.fillStyle = 'rgba(160, 25, 75, 0.45)';
+      // Subtle translucent blush around each tiny gland
+      ctx.fillStyle = 'rgba(160, 25, 75, 0.20)';
       ctx.beginPath();
-      ctx.arc(px, py, rad * 1.5, 0, Math.PI * 2);
+      ctx.arc(px, py, rad * 1.45, 0, Math.PI * 2);
       ctx.fill();
 
-      // Deep dark burgundy core
-      ctx.fillStyle = '#3a081a';
+      // Muted burgundy papilla, without an artificial white highlight
+      ctx.fillStyle = '#713747';
       ctx.beginPath();
       ctx.arc(px, py, rad, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Specular gland glint dot
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(px - rad * 0.35, py - rad * 0.35, rad * 0.28, 0, Math.PI * 2);
       ctx.fill();
     }
 
