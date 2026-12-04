@@ -213,8 +213,8 @@
     canvas.height = H;
     const ctx = canvas.getContext('2d');
 
-    // Base pure snow-white velvety ivory
-    ctx.fillStyle = '#fefdfb';
+    // Saturated magenta-pink velvet, matching the reference petals.
+    ctx.fillStyle = variant === 'hot_pink' ? '#e60072' : '#fefdfb';
     ctx.fillRect(0, 0, W, H);
 
     let cDeepR = variant === 'hot_pink' ? 166 : (variant === 'ruby' ? 100 : 195), cDeepG = variant === 'hot_pink' ? 0 : (variant === 'ruby' ? 5 : 16), cDeepB = variant === 'hot_pink' ? 72 : (variant === 'ruby' ? 28 : 72);
@@ -232,10 +232,11 @@
     }
 
     // Radial Crimson Heart
-    const heartGrad = ctx.createRadialGradient(W * 0.28, H * 0.5, W * 0.04, W * 0.38, H * 0.5, W * 0.52);
-    heartGrad.addColorStop(0, `rgba(${cDeepR}, ${cDeepG}, ${cDeepB}, 0.95)`);
-    heartGrad.addColorStop(0.35, `rgba(${cDeepR}, ${cDeepG}, ${cDeepB}, 0.85)`);
-    heartGrad.addColorStop(0.65, `rgba(${cBlushR}, ${cBlushG}, ${cBlushB}, 0.55)`);
+    const heartGrad = ctx.createRadialGradient(W * 0.10, H * 0.5, W * 0.015, W * 0.34, H * 0.5, W * 0.62);
+    heartGrad.addColorStop(0, variant === 'hot_pink' ? 'rgba(116,178,35,0.98)' : `rgba(${cDeepR}, ${cDeepG}, ${cDeepB}, 0.95)`);
+    heartGrad.addColorStop(0.20, variant === 'hot_pink' ? 'rgba(210,205,44,0.96)' : `rgba(${cDeepR}, ${cDeepG}, ${cDeepB}, 0.85)`);
+    heartGrad.addColorStop(0.48, `rgba(${cDeepR}, ${cDeepG}, ${cDeepB}, 0.88)`);
+    heartGrad.addColorStop(0.72, `rgba(${cBlushR}, ${cBlushG}, ${cBlushB}, 0.62)`);
     heartGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
     ctx.fillStyle = heartGrad;
     ctx.fillRect(0, 0, W, H);
@@ -268,6 +269,19 @@
       ctx.moveTo(0, y0);
       ctx.bezierCurveTo(W * 0.4, y0 + (v - 0.5) * 18, W * 0.7, y0 + (v - 0.5) * 32, W, H * 0.5 + (v - 0.5) * H * 0.4);
       ctx.stroke();
+    }
+
+    // Dense velvet grain and fine directional fibers across the hot-pink surface.
+    if (variant === 'hot_pink') {
+      for (let n = 0; n < 18000; n++) {
+        const x = prng() * W, y = prng() * H;
+        const alpha = 0.035 + prng() * 0.12;
+        ctx.strokeStyle = prng() > 0.52 ? `rgba(255,190,224,${alpha})` : `rgba(93,0,45,${alpha})`;
+        ctx.lineWidth = 0.45 + prng() * 1.0;
+        ctx.beginPath(); ctx.moveTo(x, y);
+        ctx.lineTo(x + 1 + prng() * 5, y + (prng() - 0.5) * 2.2);
+        ctx.stroke();
+      }
     }
 
     // Fine, sparse papillae concentrated toward the throat of each tepal
@@ -1311,10 +1325,10 @@
 
     // 1. Main Stems
     const stems_spec = [
-      // Slender, living stems: gathered low, then naturally arcing toward each bloom.
-      [[0.00, -2.55, 0.02], [0.015, -1.72, 0.035], [0.22, -0.55, 0.10], [0.27, 0.36, 0.30], 0.029, 0.014, 0.0, 1.3, 0.3, 2.0],
-      [[0.00, -2.55, 0.015], [-0.035, -1.68, -0.025], [-0.42, -0.25, 0.02], [-0.34, 0.90, 0.15], 0.027, 0.013, 0.15, 1.5, 0.45, 2.2],
-      [[0.00, -2.55, 0.00], [0.04, -1.72, -0.055], [-0.42, -0.90, 0.08], [-0.38, -0.18, 0.18], 0.026, 0.012, 0.25, 1.7, 0.6, 2.4]
+      // Three thin green stalks, bundled at the bottom and naturally fanning upward.
+      [[0.02, -2.55, 0.02], [0.02, -1.70, 0.04], [0.18, -0.58, 0.10], [0.27, 0.36, 0.30], 0.022, 0.011, 0.0, 1.3, 0.3, 2.0],
+      [[0.02, -2.55, 0.01], [-0.06, -1.70, -0.02], [-0.36, -0.24, 0.03], [-0.34, 0.90, 0.15], 0.021, 0.010, 0.15, 1.5, 0.45, 2.2],
+      [[0.02, -2.55, 0.00], [0.05, -1.72, -0.05], [-0.34, -0.92, 0.08], [-0.38, -0.18, 0.18], 0.020, 0.010, 0.25, 1.7, 0.6, 2.4]
     ];
 
     const stem_curves = [];
@@ -1329,14 +1343,14 @@
     // 3. Lanceolate Leaves (15 leaves)
     const leaves_spec = [
       // Long, alternating true leaves attached directly to the stems.
-      [0, 8, 0.35, 1.38, 0.145, 0.50, 0.18, 0.00],
-      [0, 20, 2.65, 1.22, 0.130, 0.54, -0.22, 0.20],
-      [0, 34, 0.95, 1.05, 0.115, 0.46, 0.25, 0.32],
-      [1, 9, -2.45, 1.42, 0.145, 0.52, -0.25, 0.10],
-      [1, 24, 0.55, 1.18, 0.125, 0.48, 0.20, 0.34],
-      [1, 39, 2.75, 0.98, 0.110, 0.42, -0.18, 0.48],
-      [2, 10, -0.55, 1.30, 0.135, 0.50, 0.24, 0.18],
-      [2, 26, 2.35, 1.10, 0.120, 0.46, -0.22, 0.42]
+      [0, 8, 0.35, 1.42, 0.150, 0.50, 0.18, 0.00],
+      [0, 20, 2.65, 1.28, 0.138, 0.54, -0.22, 0.20],
+      [0, 34, 0.95, 1.12, 0.122, 0.46, 0.25, 0.32],
+      [1, 9, -2.45, 1.48, 0.150, 0.52, -0.25, 0.10],
+      [1, 24, 0.55, 1.22, 0.132, 0.48, 0.20, 0.34],
+      [1, 39, 2.75, 1.02, 0.116, 0.42, -0.18, 0.48],
+      [2, 10, -0.55, 1.34, 0.140, 0.50, 0.24, 0.18],
+      [2, 26, 2.35, 1.14, 0.124, 0.46, -0.22, 0.42]
     ];
     for (const [s_idx, u_idx, az, l_len, l_wid, arch, tw, dly] of leaves_spec) {
       const stem = stem_curves[s_idx];
