@@ -22,6 +22,7 @@ p{font-size:12px;line-height:1.9;color:#aaa39b;max-width:310px;margin:0}
 .status.hidden{opacity:0;pointer-events:none}
 .status.error{padding:22px 24px;border:1px solid #55443a;background:rgba(8,7,7,.9);letter-spacing:.12em}
 .status.error small{color:#c1aaa0}
+.retry{display:none;margin:18px auto 0;padding:10px 18px;border:1px solid #806b5d;background:transparent;color:#eee5dc;font:10px 'DM Sans';letter-spacing:.16em;cursor:pointer}.status.error .retry{display:inline-block}.retry:hover{background:#211915}
 footer{position:fixed;z-index:2;right:5vw;bottom:5vh;font-size:9px;letter-spacing:.2em;color:#77716a}
 @media(max-width:600px){header{padding:24px}.copy{left:7vw;bottom:12vh}footer{right:7vw;bottom:4vh}}
 </style>
@@ -33,7 +34,7 @@ footer{position:fixed;z-index:2;right:5vw;bottom:5vh;font-size:9px;letter-spacin
 <div class="vignette"></div>
 <header><div class="brand">LILY — NOIR</div><div class="edition">A STUDY IN LIGHT<br>AND MOTION · 001</div></header>
 <div class="copy"><div class="kicker">Botanical · Digital sculpture</div><h1>White Lily<br>Dream.</h1><p>A quiet composition of white lilies, suspended in darkness. Move your pointer to explore the light.</p></div>
-<div class="status" id="status">PREPARING THE FLOWERS<small id="detail">Connecting to the 3D engine…</small></div>
+<div class="status" id="status">PREPARING THE FLOWERS<small id="detail">Connecting to the 3D engine…</small><button class="retry" id="retry" type="button" onclick="location.reload()">TRY AGAIN</button></div>
 <footer>AN INTERACTIVE FLORAL STUDY</footer>
 <script type="module">
 const status=document.querySelector('#status');
@@ -46,13 +47,19 @@ function showError(title,message){
 async function start(){
  try{
   detail.textContent='Loading the 3D engine…';
-  const [THREE,loaderModule,composerModule,renderModule,bloomModule]=await Promise.all([
+  let engineTimer;
+  const engineModules=Promise.all([
    import('three'),
    import('three/addons/loaders/GLTFLoader.js'),
    import('three/addons/postprocessing/EffectComposer.js'),
    import('three/addons/postprocessing/RenderPass.js'),
    import('three/addons/postprocessing/UnrealBloomPass.js')
   ]);
+  const engineTimeout=new Promise((_,reject)=>{
+   engineTimer=setTimeout(()=>reject(new Error('The 3D engine CDN did not respond within 18 seconds.')),18000);
+  });
+  const [THREE,loaderModule,composerModule,renderModule,bloomModule]=await Promise.race([engineModules,engineTimeout]);
+  clearTimeout(engineTimer);
   const {GLTFLoader}=loaderModule;
   const {EffectComposer}=composerModule;
   const {RenderPass}=renderModule;
