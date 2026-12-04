@@ -818,7 +818,8 @@
       const u = i / (Nu - 1);
       const rowP = [], rowC = [], rowEff = [];
       let r = r_base * Math.pow(1.0 - u, 0.58) + r_tip * u;
-      r *= 1.0 + 0.018 * Math.sin(u * Math.PI * 3.2) * Math.sin(u * Math.PI);
+      r *= 1.0 + 0.035 * Math.sin(u * Math.PI * 2.7 + p0[2] * 9.0) * Math.sin(u * Math.PI);
+      r *= 1.0 + 0.012 * Math.sin(u * Math.PI * 8.0 + p0[0] * 13.0) * Math.sin(u * Math.PI);
       if (u > 0.90) {
         r *= 1.0 + 0.25 * smoothstep(0.90, 1.0, u);
       }
@@ -979,8 +980,9 @@
         const u = i / (Nu - 1);
         const envelope = Math.pow(Math.max(0.0, Math.sin(Math.PI * Math.pow(u, 0.54))), 0.48);
         const tip_round = 1.0 - 0.12 * Math.pow(u, 3);
-        const shoulder = 1.0 + 0.16 * Math.sin(2.0 * Math.PI * u + rng_seed * 0.17);
-        const w_profile = w_max * envelope * tip_round * shoulder + 0.075 * scale * Math.pow(1.0 - u, 2.2);
+        const shoulder = 1.0 + 0.19 * Math.sin(2.0 * Math.PI * u + rng_seed * 0.17);
+        const oneSided = 1.0 + 0.12 * v * Math.sin(Math.PI * u + rng_seed * 0.11);
+        const w_profile = w_max * envelope * tip_round * shoulder * oneSided + 0.075 * scale * Math.pow(1.0 - u, 2.2);
 
         const out_r = Math.cos(angles[i]);
         const out_y = -Math.sin(angles[i]);
@@ -991,15 +993,16 @@
         for (let j = 0; j < Nv; j++) {
           const v = -1.0 + (2.0 * j) / (Nv - 1);
 
-          const furrow = 0.028 * scale * Math.exp(-Math.pow(v / 0.16, 2)) * (1.0 - 0.60 * u);
-          const reflex = 0.045 * scale * (v * v) * smoothstep(0.35, 0.90, u);
+          const furrow = 0.040 * scale * Math.exp(-Math.pow(v / 0.16, 2)) * (1.0 - 0.60 * u);
+          const reflex = 0.060 * scale * (v * v) * smoothstep(0.30, 0.88, u);
 
           // Uneven, rolled margins and asymmetric folds like the reference's thick petals.
           const ruffle_amp = (is_inner ? 0.15 : 0.18) * scale * open_factor;
           const ruffle_env = Math.max(0.0, Math.sin(Math.PI * u)) * smoothstep(0.04, 0.66, u) * Math.pow(Math.abs(v), 1.25);
           const phase = (is_inner ? 1.05 : -0.82) + rng_seed * 0.31;
-          const edge_wave = Math.sin(8.0 * Math.PI * u + phase) * Math.pow(Math.abs(v), 2.4) * 0.048 * scale;
-          const side_bias = 0.018 * scale * v * Math.sin(2.5 * Math.PI * u + phase);
+          const edge_wave = (Math.sin(7.0 * Math.PI * u + phase) * 0.052
+            + Math.sin(13.0 * Math.PI * u + phase * 0.63) * 0.018) * Math.pow(Math.abs(v), 2.15) * scale;
+          const side_bias = 0.032 * scale * v * Math.sin(2.5 * Math.PI * u + phase);
           const ruffle = ruffle_amp * ruffle_env * Math.sin(6.0 * Math.PI * u + phase * Math.sign(v || 1.0)) + edge_wave + side_bias;
           const disp_out = furrow + reflex + ruffle;
 
@@ -1121,7 +1124,7 @@
 
     const P_style = [], C_style = [], effU_style = [];
     const c_green = [0.52, 0.76, 0.30];
-    const c_stigma = [0.62, 0.18, 0.35];
+    const c_stigma = [0.82, 0.62, 0.16];
 
     for (let i = 0; i < Nu_s; i++) {
       const u = i / (Nu_s - 1);
@@ -1186,7 +1189,7 @@
 
       const P_fil = [], C_fil = [], effU_fil = [];
       const c_fil_base = [0.56, 0.80, 0.36];
-      const c_fil_tip = [0.98, 0.95, 0.96];
+      const c_fil_tip = [0.88, 0.70, 0.22];
 
       for (let i = 0; i < Nu_f; i++) {
         const u = i / (Nu_f - 1);
@@ -1236,8 +1239,8 @@
       const a_n2 = normalize3(cross3(a_axis, a_n1));
 
       const P_anth = [], C_anth = [], effU_anth = [];
-      const c_pollen_1 = [0.76, 0.30, 0.07];
-      const c_pollen_2 = [0.94, 0.58, 0.14];
+      const c_pollen_1 = [0.48, 0.20, 0.055];
+      const c_pollen_2 = [0.82, 0.43, 0.09];
 
       for (let i = 0; i < Nu_a; i++) {
         const ua = i / (Nu_a - 1);
