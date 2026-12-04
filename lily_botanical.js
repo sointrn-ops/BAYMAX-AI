@@ -942,13 +942,14 @@
   // 3. Oriental Lily Tepal (Petals / Sepals) Generator
   function generateLilyTepal(center, basis, azimuth, is_inner, scale, openness, color_variant, wireT0, wireT1, surfT0, surfT1, rng_seed) {
     const Nu = 84, Nv = 41;
-    const w_max = (is_inner ? 0.53 : 0.47) * scale;
-    const length = (is_inner ? 1.34 : 1.32) * scale;
+    // Reference flower: broad, heavy, irregular recurved lobes rather than narrow, even lily petals.
+    const w_max = (is_inner ? 0.66 : 0.62) * scale;
+    const length = (is_inner ? 1.22 : 1.25) * scale;
 
     function buildTepalSurface(open_factor) {
-      const theta_base = is_inner ? 0.18 : 0.30;
-      const theta_flare = (is_inner ? 0.82 : 0.96) * open_factor + 0.16;
-      const theta_recurve = (is_inner ? 1.82 : 1.98) * Math.pow(open_factor, 1.12);
+      const theta_base = is_inner ? 0.12 : 0.20;
+      const theta_flare = (is_inner ? 1.00 : 1.12) * open_factor + 0.18;
+      const theta_recurve = (is_inner ? 2.18 : 2.30) * Math.pow(open_factor, 1.08);
 
       const angles = [];
       for (let i = 0; i < Nu; i++) {
@@ -976,9 +977,10 @@
 
       for (let i = 0; i < Nu; i++) {
         const u = i / (Nu - 1);
-        const envelope = Math.pow(Math.max(0.0, Math.sin(Math.PI * Math.pow(u, 0.58))), 0.62);
-        const tip_round = 1.0 - 0.05 * Math.pow(u, 3);
-        const w_profile = w_max * envelope * tip_round + 0.055 * scale * Math.pow(1.0 - u, 2.6);
+        const envelope = Math.pow(Math.max(0.0, Math.sin(Math.PI * Math.pow(u, 0.54))), 0.48);
+        const tip_round = 1.0 - 0.12 * Math.pow(u, 3);
+        const shoulder = 1.0 + 0.16 * Math.sin(2.0 * Math.PI * u + rng_seed * 0.17);
+        const w_profile = w_max * envelope * tip_round * shoulder + 0.075 * scale * Math.pow(1.0 - u, 2.2);
 
         const out_r = Math.cos(angles[i]);
         const out_y = -Math.sin(angles[i]);
@@ -992,11 +994,13 @@
           const furrow = 0.028 * scale * Math.exp(-Math.pow(v / 0.16, 2)) * (1.0 - 0.60 * u);
           const reflex = 0.045 * scale * (v * v) * smoothstep(0.35, 0.90, u);
 
-          const ruffle_amp = (is_inner ? 0.095 : 0.078) * scale * open_factor;
-          const ruffle_env = Math.max(0.0, Math.sin(Math.PI * u)) * smoothstep(0.08, 0.72, u) * Math.pow(Math.abs(v), 1.65);
-          const phase = is_inner ? 1.05 : -0.82;
-          const edge_wave = Math.sin(10.0 * Math.PI * u + phase) * Math.pow(Math.abs(v), 3.2) * 0.026 * scale;
-          const ruffle = ruffle_amp * ruffle_env * Math.sin(7.0 * Math.PI * u + phase * Math.sign(v || 1.0)) + edge_wave;
+          // Uneven, rolled margins and asymmetric folds like the reference's thick petals.
+          const ruffle_amp = (is_inner ? 0.15 : 0.18) * scale * open_factor;
+          const ruffle_env = Math.max(0.0, Math.sin(Math.PI * u)) * smoothstep(0.04, 0.66, u) * Math.pow(Math.abs(v), 1.25);
+          const phase = (is_inner ? 1.05 : -0.82) + rng_seed * 0.31;
+          const edge_wave = Math.sin(8.0 * Math.PI * u + phase) * Math.pow(Math.abs(v), 2.4) * 0.048 * scale;
+          const side_bias = 0.018 * scale * v * Math.sin(2.5 * Math.PI * u + phase);
+          const ruffle = ruffle_amp * ruffle_env * Math.sin(6.0 * Math.PI * u + phase * Math.sign(v || 1.0)) + edge_wave + side_bias;
           const disp_out = furrow + reflex + ruffle;
 
           const phi_local = (w_profile * v) / wrap_r;
