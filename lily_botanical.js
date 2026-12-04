@@ -1521,8 +1521,11 @@
     const hemiLight = new THREE.HemisphereLight(0xfff0f5, 0x1a1216, 0.75);
     scene.add(hemiLight);
 
-    // Build the bouquet, dewdrops & particles
-    buildLilyBouquetScene(scene);
+    // Build the bouquet and measure its real bounds for reliable framing.
+    const bouquetGroup = buildLilyBouquetScene(scene);
+    bouquetGroup.updateMatrixWorld(true);
+    const bouquetBounds = new THREE.Box3().setFromObject(bouquetGroup);
+    const bouquetSphere = bouquetBounds.getBoundingSphere(new THREE.Sphere());
     const dewGroup = createMorningDewdrops(scene);
     const updateParticles = createPollenParticles(scene);
 
@@ -1555,24 +1558,22 @@
     }
     applyLightingPreset(lightingPresetIndex);
 
-    // Camera update matching Python script with Mobile Aspect Compensation
+    // Keep the complete bouquet centered and inside the viewport on every aspect ratio.
     function updateCinematicCamera(t) {
       const p_all = t / DURATION;
       const azimuth = -0.32 + 0.56 * smootherstep(0.0, 0.78, p_all) + 0.22 * Math.sin(
         Math.max(0.0, (p_all - 0.72) / 0.28) * Math.PI
       );
-      const elevation = 0.06 + 0.10 * smootherstep(0.10, 0.65, p_all) - 0.03 * smootherstep(0.75, 1.0, p_all);
+      const elevation = 0.08 + 0.04 * smootherstep(0.10, 0.65, p_all);
 
-      const y_target = -0.50 * (1.0 - smootherstep(0.0, 0.32, p_all)) + 0.24 * smootherstep(0.15, 0.55, p_all);
+      const aspect = Math.max(0.35, container.clientWidth / container.clientHeight);
+      const verticalFov = THREE.MathUtils.degToRad(camera.fov);
+      const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * aspect);
+      const fitByHeight = bouquetSphere.radius / Math.sin(verticalFov / 2);
+      const fitByWidth = bouquetSphere.radius / Math.sin(horizontalFov / 2);
+      const cam_dist = Math.max(fitByHeight, fitByWidth) * 1.16;
 
-      // Responsive Mobile Framing: scale camera distance so entire bouquet fits with comfortable margin
-      const aspect = container.clientWidth / container.clientHeight;
-      const aspectFactor = aspect < 0.75 ? Math.max(1.0, 0.66 / Math.max(0.35, aspect)) : 1.0;
-      const cam_dist = (5.05 - 0.20 * smootherstep(0.25, 0.85, p_all)) * aspectFactor;
-
-      const y_mobile_offset = aspect < 0.75 ? 0.08 : 0.0;
-      const target = new THREE.Vector3(-0.02, y_target + y_mobile_offset, 0.08);
-
+      const target = bouquetSphere.center.clone();
       const cosEl = Math.cos(elevation), sinEl = Math.sin(elevation);
       const sinAz = Math.sin(azimuth), cosAz = Math.cos(azimuth);
 
