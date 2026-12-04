@@ -100,18 +100,23 @@ async function main(){
    const rotatedSize=rotatedBounds.getSize(new THREE.Vector3());
    source.position.y-=rotatedBounds.min.y;
    source.scale.setScalar(4.35/Math.max(rotatedSize.y,.01));
+   // Each source model is already a complete upright lily stem:
+   // three open blooms, two buds and natural leaves. Keep its local
+   // ground offset intact by placing each clone inside its own group.
    const positions=[
-    [-1.22,.04,-.48,.78],[-.92,.34,.18,.91],[-.66,-.02,-.26,.98],
-    [-.39,.48,.42,.88],[-.16,.12,-.48,1.02],[.13,.58,.22,.93],
-    [.43,.08,-.24,1.04],[.70,.42,.42,.91],[.96,.02,-.38,.96],
-    [1.20,.30,.16,.82],[.02,-.12,.62,.86]
+    [-.78,0,-.55,.88,-.24],[-.40,0,.24,.98,-.10],
+    [0,0,-.18,1.04,.02],[.43,0,.30,.96,.15],[.80,0,-.46,.86,.27]
    ];
-   positions.forEach(([x,y,z,scale],i)=>{
+   positions.forEach(([x,y,z,scale,lean],i)=>{
+    const stem=new THREE.Group();
     const flower=source.clone(true);
-    flower.position.set(x,y,z);
     flower.scale.multiplyScalar(scale);
-    flower.rotation.y=(i-5)*.19;
-    flower.rotation.z=Math.sin(i*1.7)*.055;
+    flower.rotation.y=(i-2)*.24;
+    flower.rotation.x=lean*.12;
+    stem.add(flower);
+    stem.position.set(x,y,z);
+    stem.rotation.z=lean;
+    bouquet.add(stem);
     flower.traverse(obj=>{
      if(!obj.isMesh)return;
      obj.castShadow=true;obj.receiveShadow=true;
@@ -125,7 +130,6 @@ async function main(){
      };
      obj.material=Array.isArray(obj.material)?obj.material.map(tint):tint(obj.material);
     });
-    bouquet.add(flower);
    });
    status.textContent='';
   },undefined,error=>{
