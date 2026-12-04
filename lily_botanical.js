@@ -24,7 +24,7 @@
   let playbackSpeed = 1.0;
   let enableLivingWind = true;
   let enableDewdrops = false;
-  let lightingPresetIndex = 2; // Default to Golden Hour!
+  let lightingPresetIndex = 0; // Neutral studio light keeps ivory petals and crimson centers true to color.
 
   const LIGHT_PRESETS = [
     {
@@ -1305,7 +1305,7 @@
       bouquetGroup.add(res.group);
     }
 
-    // 3. Lanceolate Leaves (13 leaves)
+    // 3. Lanceolate Leaves (15 leaves)
     const leaves_spec = [
       [0, 5,  0.45,  0.92, 0.17, 0.35,  0.20, 0.00],
       [0, 9,  2.35,  1.00, 0.18, 0.36, -0.16, 0.12],
