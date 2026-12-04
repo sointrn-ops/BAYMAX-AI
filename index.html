@@ -2,98 +2,187 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#030303">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#000000">
 <title>Lily Noir</title>
 <style>
 *{box-sizing:border-box}
-html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#030303}
-body{background:radial-gradient(ellipse at 50% 48%,#171315 0%,#090809 42%,#030303 78%)}
-canvas{display:block;width:100%;height:100%;outline:0}
-#loading{position:fixed;inset:0;display:grid;place-items:center;color:#aaa;font:12px system-ui;letter-spacing:.18em;background:#030303;transition:opacity .5s}
-#loading.hide{opacity:0;pointer-events:none}
-#error{display:none;position:fixed;inset:0;place-items:center;color:#bbb;font:13px system-ui;text-align:center;padding:24px}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000}
+body{background:radial-gradient(ellipse at 50% 47%,#10070d 0%,#050305 43%,#000 78%)}
+canvas{display:block;width:100%;height:100%}
 </style>
 </head>
 <body>
-<div id="loading"></div>
-<div id="error">The flower model could not be loaded.<br>Try refreshing the page.</div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 
-const loading=document.getElementById('loading');
-const error=document.getElementById('error');
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x030303);
-scene.fog=new THREE.Fog(0x030303,11,25);
-
-const camera=new THREE.PerspectiveCamera(32,innerWidth/innerHeight,.1,100);
-camera.position.set(0,0,9);
-
+scene.background=new THREE.Color(0x000000);
+const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,100);
+camera.position.set(0,0,10.8);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
 renderer.setSize(innerWidth,innerHeight);
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.15;
+renderer.toneMappingExposure=1.18;
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffe9ed,0x21151b,2.0));
-const key=new THREE.DirectionalLight(0xffe6e8,3.2);
-key.position.set(4,6,6);scene.add(key);
-const fill=new THREE.DirectionalLight(0xb7c9ff,1.15);
-fill.position.set(-5,1,3);scene.add(fill);
-const rim=new THREE.DirectionalLight(0xff425e,2.1);
-rim.position.set(0,4,-5);scene.add(rim);
+scene.add(new THREE.HemisphereLight(0xffdce9,0x10200d,1.8));
+const key=new THREE.DirectionalLight(0xffe6f0,3.0);key.position.set(-3,5,7);scene.add(key);
+const fill=new THREE.DirectionalLight(0xff4b9b,1.7);fill.position.set(5,1,4);scene.add(fill);
+const rim=new THREE.DirectionalLight(0xc9ff9a,1.25);rim.position.set(-4,2,-4);scene.add(rim);
 
-const flowerRoot=new THREE.Group();
-scene.add(flowerRoot);
+const plant=new THREE.Group();scene.add(plant);
+const flowerMaterials=[];
+function petalTexture(){
+ const c=document.createElement('canvas');c.width=512;c.height=256;
+ const g=c.getContext('2d');
+ const base=g.createLinearGradient(0,0,512,0);
+ base.addColorStop(0,'#83a936');base.addColorStop(.09,'#b4b83a');
+ base.addColorStop(.2,'#d33a70');base.addColorStop(.48,'#ec1675');
+ base.addColorStop(.78,'#f32983');base.addColorStop(1,'#b80b59');
+ g.fillStyle=base;g.fillRect(0,0,512,256);
+ const blush=g.createRadialGradient(340,128,8,340,128,180);
+ blush.addColorStop(0,'rgba(255,112,166,.48)');blush.addColorStop(1,'rgba(255,112,166,0)');
+ g.fillStyle=blush;g.fillRect(0,0,512,256);
+ for(let side=0;side<2;side++){
+  for(let i=0;i<34;i++){
+   const y=side===0?18+i*3.3:238-i*3.3;
+   g.beginPath();g.moveTo(20,y);
+   g.bezierCurveTo(150,y+(128-y)*.12,340,128+(y-128)*.18,505,128+(y-128)*.48);
+   g.strokeStyle=i%4===0?'rgba(255,226,231,.28)':'rgba(119,13,57,.16)';
+   g.lineWidth=i%4===0?1.6:.8;g.stroke();
+  }
+ }
+ let seed=41;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ for(let i=0;i<155;i++){
+  const x=75+rand()*300,y=22+rand()*212,r=1.2+rand()*2.2;
+  g.fillStyle=rand()>.5?'rgba(95,5,38,.68)':'rgba(255,205,222,.62)';
+  g.beginPath();g.ellipse(x,y,r*1.25,r,0,0,Math.PI*2);g.fill();
+ }
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;return tex;
+}
+const bloomMap=petalTexture();
+const petalMat=new THREE.MeshPhysicalMaterial({map:bloomMap,color:0xffffff,roughness:.48,metalness:0,clearcoat:.22,clearcoatRoughness:.48,side:THREE.DoubleSide});
+const greenMat=new THREE.MeshStandardMaterial({color:0x315f20,roughness:.72});
+const stemMat=new THREE.MeshStandardMaterial({color:0x315b24,roughness:.68});
+const goldMat=new THREE.MeshStandardMaterial({color:0xd5a044,roughness:.48});
+const antherMat=new THREE.MeshStandardMaterial({color:0x9b451c,roughness:.65});
 
-new GLTFLoader().load('./models/lily.glb',gltf=>{
- const model=gltf.scene;
- model.updateMatrixWorld(true);
- const bounds=new THREE.Box3().setFromObject(model);
- const size=bounds.getSize(new THREE.Vector3());
- const center=bounds.getCenter(new THREE.Vector3());
- const maxDim=Math.max(size.x,size.y,size.z);
- if(!Number.isFinite(maxDim)||maxDim===0) throw new Error('Invalid flower model');
- model.position.sub(center);
- model.scale.setScalar(5.15/maxDim);
- flowerRoot.add(model);
- const scaledSize=size.clone().multiplyScalar(5.15/maxDim);
- const aspect=innerWidth/innerHeight;
- camera.position.set(0,0,Math.max(7.5,scaledSize.y/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)))*1.32));
- camera.position.x=scaledSize.x*.08;
- camera.lookAt(0,0,0);
- loading.classList.add('hide');
-},undefined,()=>{
- loading.style.display='none';
- error.style.display='grid';
-});
+function makePetalGeometry(){
+ const nu=48,nv=28,positions=[],uvs=[],indices=[];
+ for(let i=0;i<=nu;i++){
+  const u=i/nu;
+  const width=.49*Math.pow(Math.sin(Math.PI*u),.72)*(.76+.24*u);
+  for(let j=0;j<=nv;j++){
+   const v=j/nv*2-1;
+   const x=u*1.52;
+   const y=v*width;
+   const z=.16*Math.sin(Math.PI*u)+.18*v*v*Math.sin(Math.PI*u)+.13*Math.pow(u,4);
+   positions.push(x,y,z);uvs.push(u,j/nv);
+  }
+ }
+ for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){
+  const a=i*(nv+1)+j,b=a+nv+1;
+  indices.push(a,b,a+1,b,b+1,a+1);
+ }
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+ geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+ geo.setIndex(indices);geo.computeVertexNormals();return geo;
+}
+const petalGeo=makePetalGeometry();
 
-let targetX=0,targetY=0;
-addEventListener('pointermove',e=>{
- targetY=(e.clientX/innerWidth-.5)*.16;
- targetX=(e.clientY/innerHeight-.5)*.09;
-},{passive:true});
+function makeFuzz(parent,petalIndex){
+ let seed=petalIndex*913+77;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ const pts=[];
+ for(let i=0;i<560;i++){
+  const u=.08+rand()*.86,v=rand()*2-1;
+  const w=.49*Math.pow(Math.sin(Math.PI*u),.72)*(.76+.24*u);
+  const x=u*1.52,y=v*w,z=.16*Math.sin(Math.PI*u)+.18*v*v*Math.sin(Math.PI*u)+.13*Math.pow(u,4);
+  const len=.018+rand()*.035;
+  pts.push(x,y,z,x+(.004+rand()*.008),y+(rand()-.5)*.012,z+len);
+ }
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+ const mat=new THREE.LineBasicMaterial({color:0xffd8e8,transparent:true,opacity:.48});
+ const hairs=new THREE.LineSegments(geo,mat);parent.add(hairs);
+}
+function curveTube(points,radius,material){
+ const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));
+ const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,48,radius,8,false),material);plant.add(mesh);return mesh;
+}
+function makeFlower(position,scale,rotation,seedOffset){
+ const flower=new THREE.Group();flower.position.set(...position);flower.scale.setScalar(scale);flower.rotation.z=rotation;plant.add(flower);
+ const face=new THREE.Group();flower.add(face);
+ for(let i=0;i<6;i++){
+  const p=new THREE.Group();p.rotation.z=i*Math.PI/3+(i%2)*.08;
+  p.rotation.y=(i%2?-.12:.12);p.rotation.x=(i%2?.08:-.06);
+  const mesh=new THREE.Mesh(petalGeo,petalMat);mesh.position.x=-.02;mesh.castShadow=true;mesh.receiveShadow=true;p.add(mesh);
+  makeFuzz(p,i+seedOffset);face.add(p);
+ }
+ // Natural green throat and six curved stamens
+ const throat=new THREE.Mesh(new THREE.SphereGeometry(.19,24,16),new THREE.MeshStandardMaterial({color:0x8caa35,roughness:.55}));
+ throat.scale.set(1,.82,.62);throat.position.z=.12;face.add(throat);
+ for(let i=0;i<6;i++){
+  const a=i*Math.PI/3+.18;
+  const start=new THREE.Vector3(.08*Math.cos(a),.08*Math.sin(a),.2);
+  const end=new THREE.Vector3(.67*Math.cos(a+.12),.67*Math.sin(a+.12),.48+(i%2)*.06);
+  const mid=start.clone().lerp(end,.58);mid.z+=.08;
+  const curve=new THREE.QuadraticBezierCurve3(start,mid,end);
+  face.add(new THREE.Mesh(new THREE.TubeGeometry(curve,18,.018,7,false),goldMat));
+  const anther=new THREE.Mesh(new THREE.CapsuleGeometry(.035,.16,4,8),antherMat);
+  anther.position.copy(end);anther.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),end.clone().sub(mid).normalize());face.add(anther);
+ }
+ const pistil=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.56,10),greenMat);pistil.rotation.x=.16;pistil.position.set(0,.25,.35);face.add(pistil);
+ const stigma=new THREE.Mesh(new THREE.SphereGeometry(.075,14,10),new THREE.MeshStandardMaterial({color:0xc2b34a,roughness:.55}));stigma.position.set(0,.54,.39);face.add(stigma);
+ return flower;
+}
 
+// One upright branching plant with three open, overlapping lily blooms.
+curveTube([[0,-4.7,-.45],[.03,-3.3,-.4],[.12,-2.0,-.35],[.18,-.55,-.3],[.08,.7,-.25]],.045,stemMat);
+curveTube([[.12,-1.85,-.35],[-.35,-1.0,-.3],[-.8,-.25,-.28],[-1.0,.55,-.25]],.027,stemMat);
+curveTube([[.16,-.95,-.35],[.5,-.35,-.3],[.95,.25,-.28],[1.05,1.0,-.25]],.026,stemMat);
+
+function leaf(start,end,width,tilt){
+ const group=new THREE.Group();group.position.set(...start);group.rotation.z=tilt;plant.add(group);
+ const shape=new THREE.Shape();shape.moveTo(0,0);shape.quadraticCurveTo(.35,width,1.0,.02);shape.quadraticCurveTo(.38,-width,0,0);
+ const geo=new THREE.ShapeGeometry(shape,24);const mat=new THREE.MeshStandardMaterial({color:0x315f26,roughness:.75,side:THREE.DoubleSide});
+ const m=new THREE.Mesh(geo,mat);m.scale.set(end[0],end[1],1);m.rotation.x=-.18;group.add(m);
+ curveTube([[start[0],start[1],start[2]+.025],[start[0]+end[0]*.45,start[1]+end[1]*.45,start[2]+.04],[start[0]+end[0],start[1]+end[1],start[2]+.025]],.009,greenMat);
+}
+leaf([.04,-3.5,-.35],[-1.15,1.35],.24,2.2);
+leaf([.1,-2.9,-.35],[1.18,1.55],.22,.92);
+leaf([.12,-2.1,-.35],[-.95,.85],.17,2.6);
+leaf([.18,-1.6,-.35],[.82,.9],.16,.65);
+
+makeFlower([-.98,1.22,-.1],.78,.24,10);
+makeFlower([.98,.12,-.05],.76,-.28,30);
+makeFlower([0,1.72,.42],1.02,-.05,50);
+
+// A few unopened buds to make the stems read as a living lily plant.
+function bud(pos,rot,s=1){
+ const g=new THREE.Group();g.position.set(...pos);g.rotation.z=rot;g.scale.setScalar(s);plant.add(g);
+ const budMat=new THREE.MeshStandardMaterial({color:0x6d9a32,roughness:.56});
+ const b=new THREE.Mesh(new THREE.SphereGeometry(.19,18,14),budMat);b.scale.set(.55,1.75,.58);g.add(b);
+ const seam=new THREE.Mesh(new THREE.SphereGeometry(.195,18,14),new THREE.MeshStandardMaterial({color:0x8bad3b,roughness:.6,wireframe:true}));seam.scale.set(.55,1.75,.58);g.add(seam);
+}
+bud([.18,2.75,-.3],-.18,.8);
+
+let pointerX=0,pointerY=0;
+addEventListener('pointermove',e=>{pointerX=(e.clientX/innerWidth-.5)*.09;pointerY=(e.clientY/innerHeight-.5)*.055},{passive:true});
 const clock=new THREE.Clock();
 function animate(){
- requestAnimationFrame(animate);
- const t=clock.getElapsedTime();
- flowerRoot.rotation.y=Math.sin(t*.22)*.12+targetY;
- flowerRoot.rotation.x=Math.sin(t*.31)*.025+targetX;
- flowerRoot.position.y=Math.sin(t*.65)*.035;
+ requestAnimationFrame(animate);const t=clock.getElapsedTime();
+ plant.rotation.y=Math.sin(t*.32)*.055+pointerX;
+ plant.rotation.x=Math.sin(t*.25)*.018+pointerY;
+ plant.position.y=Math.sin(t*.7)*.025;
  renderer.render(scene,camera);
 }
 animate();
-
 addEventListener('resize',()=>{
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
- renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
 });
 </script>
 </body>
