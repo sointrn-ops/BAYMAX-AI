@@ -64,7 +64,33 @@ h1{font-weight:300;font-size:clamp(29px,6.2vw,48px);line-height:1.8;margin:0 0 1
 
 <script src="three.min.js"></script>
 <script src="OrbitControls.js"></script>
-<script src="lily_botanical.js?v=texture-fix-20261204-3"></script>
+<script src="lily_botanical.js?v=render-recovery-20261204-4"></script>
+<script>
+(() => {
+  function showEngineError(message) {
+    let panel = document.getElementById('engine-error');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = 'engine-error';
+      panel.style.cssText = 'position:fixed;z-index:20;left:16px;right:16px;bottom:18px;max-width:680px;margin:auto;padding:14px 16px;background:rgba(28,8,15,.96);border:1px solid #a34d68;color:#ffe8ef;font:12px/1.9 Vazirmatn,sans-serif;text-align:center;direction:rtl;white-space:pre-wrap;overflow-wrap:anywhere';
+      document.body.appendChild(panel);
+    }
+    panel.textContent = 'موتور نمایش گل اجرا نشد. خطا: ' + String(message).slice(0, 260);
+  }
+  window.addEventListener('error', event => {
+    if (event && (event.message || event.filename)) {
+      showEngineError((event.message || 'خطای بارگذاری فایل') + (event.filename ? ' — ' + event.filename.split('/').pop() : '') + (event.lineno ? ':' + event.lineno : ''));
+    }
+  });
+  window.addEventListener('unhandledrejection', event => {
+    showEngineError(event.reason && (event.reason.message || event.reason) || 'خطای ناشناخته در اجرای موتور');
+  });
+  window.addEventListener('DOMContentLoaded', () => {
+    if (!window.THREE) showEngineError('فایل three.min.js بارگذاری نشده است.');
+    else if (!THREE.OrbitControls) showEngineError('فایل OrbitControls.js بارگذاری نشده است.');
+  });
+})();
+</script>
 <script>
 (() => {
   const intro = document.getElementById('intro');
