@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#050505">
-<title>WHITE LILY DREAM</title>
+<meta name="theme-color" content="#030303">
+<title>White Lily Dream — Lily Noir</title>
+<meta name="description" content="An interactive study of white oriental lilies, light and motion.">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap');
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030303;color:#f4f0e9}
@@ -16,9 +17,11 @@ header{position:fixed;z-index:2;top:0;left:0;right:0;padding:34px 5vw;display:fl
 .kicker{font-size:9px;letter-spacing:.32em;color:#a98d7e;text-transform:uppercase}
 h1{font:500 clamp(42px,7vw,86px)/.98 'Playfair Display',serif;letter-spacing:-.045em;margin:18px 0 15px}
 p{font-size:12px;line-height:1.9;color:#aaa39b;max-width:310px;margin:0}
-.status{position:fixed;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);font-size:10px;letter-spacing:.2em;color:#c9b9a9;text-align:center;transition:opacity .8s}
-.status small{display:block;margin-top:12px;color:#77716a;font-size:9px;letter-spacing:.12em}
+.status{position:fixed;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vw,430px);font-size:10px;letter-spacing:.2em;color:#d8c8b8;text-align:center;transition:opacity .8s;line-height:1.8}
+.status small{display:block;margin-top:12px;color:#8c837a;font-size:9px;letter-spacing:.1em;line-height:1.8}
 .status.hidden{opacity:0;pointer-events:none}
+.status.error{padding:22px 24px;border:1px solid #55443a;background:rgba(8,7,7,.9);letter-spacing:.12em}
+.status.error small{color:#c1aaa0}
 footer{position:fixed;z-index:2;right:5vw;bottom:5vh;font-size:9px;letter-spacing:.2em;color:#77716a}
 @media(max-width:600px){header{padding:24px}.copy{left:7vw;bottom:12vh}footer{right:7vw;bottom:4vh}}
 </style>
@@ -30,56 +33,111 @@ footer{position:fixed;z-index:2;right:5vw;bottom:5vh;font-size:9px;letter-spacin
 <div class="vignette"></div>
 <header><div class="brand">LILY — NOIR</div><div class="edition">A STUDY IN LIGHT<br>AND MOTION · 001</div></header>
 <div class="copy"><div class="kicker">Botanical · Digital sculpture</div><h1>White Lily<br>Dream.</h1><p>A quiet composition of white lilies, suspended in darkness. Move your pointer to explore the light.</p></div>
-<div class="status" id="status">PREPARING THE FLOWERS<small id="detail">Loading the 3D lily model</small></div>
+<div class="status" id="status">PREPARING THE FLOWERS<small id="detail">Connecting to the 3D engine…</small></div>
 <footer>AN INTERACTIVE FLORAL STUDY</footer>
 <script type="module">
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-
-const status=document.querySelector('#status'),detail=document.querySelector('#detail');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x030303);scene.fog=new THREE.FogExp2(0x030303,.035);
-const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,100);camera.position.set(0,2.1,10.8);
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.AmbientLight(0xffffff,.75));
-const key=new THREE.DirectionalLight(0xffeadb,3.2);key.position.set(-4,7,5);scene.add(key);
-const rim=new THREE.DirectionalLight(0xd9e6ff,2.5);rim.position.set(5,3,-5);scene.add(rim);
-const fill=new THREE.PointLight(0xffffff,16,18);fill.position.set(0,2,4);scene.add(fill);
-const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.55,.65,.82));
-const bouquet=new THREE.Group();scene.add(bouquet);
-const stems=[];let pointerX=0,pointerY=0,targetX=0,targetY=0;
-const modelUrl='https://www.innerscene.com/api/library/lily-lirio-flower-oriental-lily-stem-d422441e/download';
-function normalize(root){
- const box=new THREE.Box3().setFromObject(root),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
- root.position.sub(center);root.rotation.x=-Math.PI/2;
- const rotatedBox=new THREE.Box3().setFromObject(root),rotatedSize=rotatedBox.getSize(new THREE.Vector3());
- const scale=3.5/Math.max(rotatedSize.y,rotatedSize.x,rotatedSize.z);root.scale.setScalar(scale);
- root.position.y=-.2;
+const status=document.querySelector('#status');
+const detail=document.querySelector('#detail');
+function showError(title,message){
+ status.classList.remove('hidden');status.classList.add('error');
+ status.childNodes[0].textContent=title;
+ detail.textContent=message;
 }
-new GLTFLoader().load(modelUrl,gltf=>{
- const original=gltf.scene;normalize(original);
- const placements=[
-  [-1.75,-.08,-.2,.88],[-1.2,.02,.55,.95],[-.65,.05,-.35,1.02],[-.1,.12,.4,1.05],
-  [.55,.08,-.4,1.02],[1.15,.0,.45,.96],[1.7,-.1,-.2,.88],[-.95,-.2,1.0,.78],[.95,-.2,1.0,.8]
- ];
- placements.forEach(([x,y,z,s],i)=>{
-  const stem=new THREE.Group(),flower=original.clone(true);flower.scale.multiplyScalar(s);stem.add(flower);stem.position.set(x,y,z);stem.rotation.z=(i-4)*.025;bouquet.add(stem);stems.push({stem,phase:i*.7,amp:.018+(i%3)*.008});
- });
- bouquet.position.y=-.15;status.classList.add('hidden');
-},undefined,error=>{
- console.error('Lily model load failed:',error);detail.textContent='The model could not be reached. Check the model source or connection.';status.firstChild.textContent='FLOWERS UNAVAILABLE';
-});
-const dustCount=260,positions=new Float32Array(dustCount*3);
-for(let i=0;i<dustCount;i++){positions[i*3]=(Math.random()-.5)*12;positions[i*3+1]=(Math.random()-.5)*8;positions[i*3+2]=(Math.random()-.5)*7;}
-const dustGeo=new THREE.BufferGeometry();dustGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));
-const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xc9b9a5,size:.018,transparent:true,opacity:.5}));scene.add(dust);
-addEventListener('pointermove',e=>{targetX=(e.clientX/innerWidth-.5)*.55;targetY=(e.clientY/innerHeight-.5)*.25;});
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);});
-const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();pointerX+=(targetX-pointerX)*.025;pointerY+=(targetY-pointerY)*.025;bouquet.rotation.y=Math.sin(t*.22)*.035+pointerX*.18;bouquet.rotation.x=pointerY*.12;bouquet.position.y=-.15+Math.sin(t*.55)*.045;stems.forEach(({stem,phase,amp})=>{stem.rotation.z=Math.sin(t*.48+phase)*amp;stem.rotation.x=Math.cos(t*.37+phase)*amp*.45;});dust.rotation.y=t*.012;composer.render();}
-animate();
+async function start(){
+ try{
+  detail.textContent='Loading the 3D engine…';
+  const [THREE,loaderModule,composerModule,renderModule,bloomModule]=await Promise.all([
+   import('three'),
+   import('three/addons/loaders/GLTFLoader.js'),
+   import('three/addons/postprocessing/EffectComposer.js'),
+   import('three/addons/postprocessing/RenderPass.js'),
+   import('three/addons/postprocessing/UnrealBloomPass.js')
+  ]);
+  const {GLTFLoader}=loaderModule;
+  const {EffectComposer}=composerModule;
+  const {RenderPass}=renderModule;
+  const {UnrealBloomPass}=bloomModule;
+  if(!('WebGLRenderingContext' in window)) throw new Error('WebGL is not available in this browser.');
+  const scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x030303);
+  scene.fog=new THREE.FogExp2(0x030303,.035);
+  const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,100);
+  camera.position.set(0,2.1,10.8);
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.15;
+  document.body.appendChild(renderer.domElement);
+  scene.add(new THREE.AmbientLight(0xffffff,.75));
+  const key=new THREE.DirectionalLight(0xffeadb,3.2);key.position.set(-4,7,5);scene.add(key);
+  const rim=new THREE.DirectionalLight(0xd9e6ff,2.5);rim.position.set(5,3,-5);scene.add(rim);
+  const fill=new THREE.PointLight(0xffffff,16,18);fill.position.set(0,2,4);scene.add(fill);
+  const composer=new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene,camera));
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.55,.65,.82));
+  const bouquet=new THREE.Group();scene.add(bouquet);
+  const stems=[];
+  let pointerX=0,pointerY=0,targetX=0,targetY=0;
+  const modelUrl='https://www.innerscene.com/api/library/lily-lirio-flower-oriental-lily-stem-d422441e/download';
+  function normalize(root){
+   const box=new THREE.Box3().setFromObject(root);
+   const center=box.getCenter(new THREE.Vector3());
+   root.position.sub(center);
+   root.rotation.x=-Math.PI/2;
+   const rotatedBox=new THREE.Box3().setFromObject(root);
+   const size=rotatedBox.getSize(new THREE.Vector3());
+   const scale=3.5/Math.max(size.x,size.y,size.z);
+   root.scale.setScalar(scale);
+   root.position.y=-.2;
+  }
+  detail.textContent='Downloading the lily model…';
+  const loader=new GLTFLoader();
+  let finished=false;
+  const timeout=setTimeout(()=>{
+   if(!finished)showError('THE MODEL IS TAKING TOO LONG','The 3D engine loaded, but the flower model did not respond. Check the model host or network connection.');
+  },25000);
+  loader.load(modelUrl,gltf=>{
+   finished=true;clearTimeout(timeout);
+   const original=gltf.scene;normalize(original);
+   const placements=[[-1.75,-.08,-.2,.88],[-1.2,.02,.55,.95],[-.65,.05,-.35,1.02],[-.1,.12,.4,1.05],[.55,.08,-.4,1.02],[1.15,0,.45,.96],[1.7,-.1,-.2,.88],[-.95,-.2,1,.78],[.95,-.2,1,.8]];
+   placements.forEach(([x,y,z,s],i)=>{
+    const stem=new THREE.Group(),flower=original.clone(true);
+    flower.scale.multiplyScalar(s);stem.add(flower);
+    stem.position.set(x,y,z);stem.rotation.z=(i-4)*.025;
+    bouquet.add(stem);stems.push({stem,phase:i*.7,amp:.018+(i%3)*.008});
+   });
+   bouquet.position.y=-.15;status.classList.add('hidden');
+  },progress=>{
+   if(progress.total)detail.textContent='Downloading the lily model… '+Math.round(progress.loaded/progress.total*100)+'%';
+  },error=>{
+   finished=true;clearTimeout(timeout);console.error('Lily model load failed:',error);
+   showError('FLOWERS UNAVAILABLE','The 3D engine is running, but the flower file could not be downloaded. The model host may be blocked or unavailable.');
+  });
+  const dustCount=260,positions=new Float32Array(dustCount*3);
+  for(let i=0;i<dustCount;i++){positions[i*3]=(Math.random()-.5)*12;positions[i*3+1]=(Math.random()-.5)*8;positions[i*3+2]=(Math.random()-.5)*7;}
+  const dustGeo=new THREE.BufferGeometry();dustGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));
+  const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xc9b9a5,size:.018,transparent:true,opacity:.5}));scene.add(dust);
+  addEventListener('pointermove',e=>{targetX=(e.clientX/innerWidth-.5)*.55;targetY=(e.clientY/innerHeight-.5)*.25;});
+  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);});
+  const clock=new THREE.Clock();
+  function animate(){
+   requestAnimationFrame(animate);const t=clock.getElapsedTime();
+   pointerX+=(targetX-pointerX)*.025;pointerY+=(targetY-pointerY)*.025;
+   bouquet.rotation.y=Math.sin(t*.22)*.035+pointerX*.18;
+   bouquet.rotation.x=pointerY*.12;
+   bouquet.position.y=-.15+Math.sin(t*.55)*.045;
+   stems.forEach(({stem,phase,amp})=>{stem.rotation.z=Math.sin(t*.48+phase)*amp;stem.rotation.x=Math.cos(t*.37+phase)*amp*.45;});
+   dust.rotation.y=t*.012;composer.render();
+  }
+  animate();
+ }catch(error){
+  console.error('Scene initialization failed:',error);
+  showError('3D ENGINE COULD NOT START','The browser could not load Three.js or create a WebGL scene. Check the internet connection, then reload the page.');
+ }
+}
+start();
 </script>
 </body>
 </html>
