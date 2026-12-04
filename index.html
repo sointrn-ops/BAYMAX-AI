@@ -134,44 +134,47 @@ async function main(){
      obj.material=Array.isArray(obj.material)?obj.material.map(tint):tint(obj.material);
     });
    });
-   // A proper florist wrap gathers the stems into one bouquet.
+   // Elegant layered florist paper: broad folded shoulders tapering
+   // naturally into a narrow gathered base, rather than a bucket shape.
    const wrap=new THREE.Group();
-   const paper=new THREE.Mesh(
-    new THREE.CylinderGeometry(.91,.23,1.82,64,1,true),
-    new THREE.MeshStandardMaterial({color:0xe9dfd4,roughness:.92,side:THREE.DoubleSide})
-   );
-   paper.position.y=.79;
-   paper.rotation.y=.08;
-   wrap.add(paper);
-
-   // A second, slightly offset paper layer gives the wrap folded edges.
-   const innerPaper=new THREE.Mesh(
-    new THREE.CylinderGeometry(.84,.205,1.72,64,1,true),
-    new THREE.MeshStandardMaterial({color:0xb9a7a0,roughness:1,side:THREE.DoubleSide})
-   );
-   innerPaper.position.set(0,.82,-.045);
-   innerPaper.rotation.y=.16;
-   wrap.add(innerPaper);
-
-   // Satin band and a small bow around the gathered stems.
-   const ribbonMat=new THREE.MeshStandardMaterial({color:0x7d1835,metalness:.18,roughness:.38});
-   const band=new THREE.Mesh(new THREE.TorusGeometry(.285,.045,12,64),ribbonMat);
-   band.position.set(0,.24,.015);
-   band.rotation.x=Math.PI/2;
-   wrap.add(band);
-   const leftLoop=new THREE.Mesh(new THREE.TorusGeometry(.145,.035,10,40),ribbonMat);
-   leftLoop.position.set(-.15,.39,.29);
-   leftLoop.scale.set(1.25,.72,1);
-   leftLoop.rotation.z=-.42;
-   wrap.add(leftLoop);
-   const rightLoop=leftLoop.clone();
-   rightLoop.position.x=.15;
-   rightLoop.rotation.z=.42;
-   wrap.add(rightLoop);
-   const knot=new THREE.Mesh(new THREE.SphereGeometry(.075,20,16),ribbonMat);
-   knot.position.set(0,.39,.34);
-   knot.scale.set(1,.8,.65);
-   wrap.add(knot);
+   const makePanel=(points,color,z,opacity=1)=>{
+    const shape=new THREE.Shape();
+    shape.moveTo(points[0][0],points[0][1]);
+    for(let i=1;i<points.length;i++)shape.lineTo(points[i][0],points[i][1]);
+    shape.closePath();
+    const mesh=new THREE.Mesh(
+     new THREE.ShapeGeometry(shape,24),
+     new THREE.MeshStandardMaterial({color,roughness:.96,side:THREE.DoubleSide,transparent:opacity<1,opacity})
+    );
+    mesh.position.z=z;
+    wrap.add(mesh);
+    return mesh;
+   };
+   // Back sheet peeks above the front in two soft, pointed folds.
+   makePanel([[-1.02,1.58],[-.82,2.02],[-.18,1.76],[.18,2.08],[.92,1.62],[.34,.10],[0,-.18],[-.34,.10]],0xb9a9a0,-.30);
+   // Front sheet has a clean V-shaped florist fold.
+   makePanel([[-1.12,1.43],[0,1.78],[1.08,1.42],[.43,.20],[.12,-.22],[-.12,-.22],[-.43,.20]],0xe9e0d7,.34);
+   // Narrow side folds add depth without making the bouquet look boxed.
+   makePanel([[-1.12,1.43],[-.70,1.22],[-.26,.02],[-.43,.20]],0xd0c2b9,.36);
+   makePanel([[1.08,1.42],[.68,1.20],[.26,.02],[.43,.20]],0xc9b9b0,.37);
+   // A slim wine-red satin tie gathers the paper at the stems.
+   const ribbonMat=new THREE.MeshStandardMaterial({color:0x74152f,metalness:.12,roughness:.34});
+   const tie=new THREE.Mesh(new THREE.TorusGeometry(.245,.026,10,64),ribbonMat);
+   tie.position.set(0,.22,.40);
+   tie.rotation.x=Math.PI/2;
+   wrap.add(tie);
+   const bowLoop=new THREE.Mesh(new THREE.TorusGeometry(.115,.026,10,40),ribbonMat);
+   bowLoop.position.set(-.12,.39,.43);
+   bowLoop.scale.set(1.45,.68,1);
+   bowLoop.rotation.z=-.42;
+   wrap.add(bowLoop);
+   const bowLoop2=bowLoop.clone();
+   bowLoop2.position.x=.12;
+   bowLoop2.rotation.z=.42;
+   wrap.add(bowLoop2);
+   const bowKnot=new THREE.Mesh(new THREE.SphereGeometry(.052,16,12),ribbonMat);
+   bowKnot.position.set(0,.39,.46);
+   wrap.add(bowKnot);
    bouquet.add(wrap);
    status.textContent='';
   },undefined,error=>{
