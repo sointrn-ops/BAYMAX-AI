@@ -3,19 +3,48 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#000000">
-<title>Lily Noir</title>
+<meta name="theme-color" content="#030203">
+<title>برای تو | Lily Noir</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Vazirmatn:wght@300;400;500;600&display=swap');
+:root{--ink:#f7edf0;--muted:#b7a5ab;--wine:#9d2948;--gold:#d8b98a}
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}
-body{font-family:Georgia,serif;color:#eee}
-#stage{position:fixed;inset:0;background:#000}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030203;color:var(--ink)}
+body{font-family:Vazirmatn,serif}
+#stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 46%,#170b10 0%,#080507 45%,#020202 100%);opacity:0;transition:opacity 1.8s ease}
+#stage.ready{opacity:1}
 #stage canvas{display:block;width:100%;height:100%}
-#status{position:fixed;inset:auto 0 24px;text-align:center;color:#aaa;font:12px/1.6 system-ui,sans-serif;letter-spacing:.08em;opacity:.72;pointer-events:none}
-#audio{position:fixed;right:22px;bottom:20px;width:44px;height:44px;border:1px solid #ffffff36;border-radius:50%;background:#090909;color:#f2dce4;font-size:19px;display:grid;place-items:center;cursor:pointer;z-index:5;box-shadow:0 0 22px #ffffff0b}
-#audio:focus-visible{outline:2px solid #d8a5b5;outline-offset:4px}
-#fallback{display:none;position:fixed;inset:0;place-items:center;color:#ddd;text-align:center;padding:30px;font:14px/1.8 system-ui,sans-serif}
-@media(max-width:600px){#audio{right:14px;bottom:14px;width:40px;height:40px}}
+#grain{position:fixed;inset:0;pointer-events:none;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E")}
+#intro{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 48%,#1b0c12 0%,#090507 48%,#020202 100%);transition:opacity 1.3s ease,visibility 1.3s ease}
+#intro.hide{opacity:0;visibility:hidden;pointer-events:none}
+.intro-inner{width:min(88vw,430px);text-align:center;display:flex;flex-direction:column;align-items:center}
+.eyebrow{font:500 10px 'DM Sans',sans-serif;letter-spacing:.38em;color:#c49b9e;text-transform:uppercase;margin-bottom:32px}
+.envelope{width:min(72vw,270px);height:174px;position:relative;margin:0 auto 34px;filter:drop-shadow(0 22px 40px #000b);perspective:700px}
+.env-back{position:absolute;inset:0;background:linear-gradient(145deg,#5d2635,#32131f);border:1px solid #bd7d8c55;border-radius:4px}
+.env-paper{position:absolute;left:9%;right:9%;top:9%;height:80%;background:linear-gradient(145deg,#f3e8dc,#d9c9b9);color:#542635;display:grid;place-items:center;transition:transform 1s cubic-bezier(.2,.8,.2,1);box-shadow:0 2px 15px #0005}
+.env-paper span{font:italic 24px Georgia,serif;letter-spacing:.04em}
+.env-flap{position:absolute;inset:0;background:linear-gradient(145deg,#8c3c50,#4c1a2a);clip-path:polygon(0 0,100% 0,50% 62%);transform-origin:top;transition:transform .8s ease;z-index:3;filter:brightness(1.05)}
+.env-front{position:absolute;inset:0;background:linear-gradient(145deg,#713044,#401725);clip-path:polygon(0 100%,0 0,50% 58%,100% 0,100% 100%);z-index:4}
+.seal{position:absolute;z-index:5;left:50%;top:57%;transform:translate(-50%,-50%);width:35px;height:35px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e0b7a0,#8d3549 68%,#4a1829);border:1px solid #f1c8b36b;display:grid;place-items:center;color:#f5d9ca;font:15px Georgia}
+#intro.open .env-flap{transform:rotateX(180deg)}
+#intro.open .env-paper{transform:translateY(-76px)}
+h1{font-size:clamp(27px,6vw,39px);font-weight:300;letter-spacing:.02em;margin:0 0 9px}
+.subtitle{font-size:12px;color:var(--muted);font-weight:300;letter-spacing:.04em;margin:0 0 29px}
+#openGift{border:1px solid #b77c8b88;background:linear-gradient(135deg,#68283b,#3d1725);color:#f8e9eb;padding:12px 32px;border-radius:2px;font:400 12px Vazirmatn;letter-spacing:.08em;cursor:pointer;transition:.3s}
+#openGift:hover{background:#85364c;box-shadow:0 0 30px #a33a5540;transform:translateY(-2px)}
+#intro.open #openGift{opacity:0;pointer-events:none}
+#intro-note{font:10px 'DM Sans',sans-serif;letter-spacing:.18em;color:#856c73;margin-top:24px}
+#caption{position:fixed;z-index:4;left:0;right:0;bottom:clamp(28px,6vh,60px);text-align:center;pointer-events:none;opacity:0;transform:translateY(12px);transition:opacity 1.4s ease,transform 1.4s ease}
+#caption.show{opacity:1;transform:translateY(0)}
+#caption .small{font:10px 'DM Sans',sans-serif;letter-spacing:.38em;color:#c18c98;margin-bottom:10px}
+#caption h2{font-size:clamp(22px,4vw,32px);font-weight:300;margin:0 0 8px}
+#caption p{font-size:12px;font-weight:300;color:#c0aeb4;margin:0}
+#audio{position:fixed;z-index:6;left:22px;bottom:22px;width:43px;height:43px;border:1px solid #ffffff36;border-radius:50%;background:#090709d9;color:#f2dce4;font-size:18px;display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity 1s}
+#audio.show{opacity:1}
+#audio:focus-visible,#openGift:focus-visible{outline:2px solid #d8a5b5;outline-offset:4px}
+#fallback{display:none;position:fixed;inset:0;place-items:center;color:#ddd;text-align:center;padding:30px;font:14px/1.8 Vazirmatn}
+@media(max-width:600px){#audio{left:14px;bottom:14px;width:40px;height:40px}.envelope{height:155px}.subtitle{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
@@ -23,178 +52,103 @@ body{font-family:Georgia,serif;color:#eee}
 </head>
 <body>
 <div id="stage"></div>
+<div id="grain"></div>
 <div id="fallback">بارگذاری گل سه‌بعدی انجام نشد.<br>اتصال اینترنت را بررسی و صفحه را تازه‌سازی کن.</div>
-<div id="status">LILY NOIR</div>
+<section id="intro" aria-label="هدیه">
+ <div class="intro-inner">
+  <div class="eyebrow">A LITTLE SOMETHING FOR YOU</div>
+  <div class="envelope" aria-hidden="true">
+   <div class="env-back"></div><div class="env-paper"><span>for you</span></div><div class="env-flap"></div><div class="env-front"></div><div class="seal">L</div>
+  </div>
+  <h1>یک گل برای تو</h1>
+  <p class="subtitle">چیزی کوچک، با تمامِ مهر</p>
+  <button id="openGift" type="button">باز کردن هدیه</button>
+  <div id="intro-note">LILY NOIR · 001</div>
+ </div>
+</section>
+<div id="caption"><div class="small">LILY NOIR · A FLOWER FOR YOU</div><h2>برای تو</h2><p>بعضی زیبایی‌ها، فقط باید هدیه داده شوند.</p></div>
 <button id="audio" type="button" aria-label="پخش موسیقی" title="موسیقی">♫</button>
 <script type="module">
 const stage=document.getElementById('stage');
-const status=document.getElementById('status');
 const fallback=document.getElementById('fallback');
+const intro=document.getElementById('intro');
+const openGift=document.getElementById('openGift');
+const caption=document.getElementById('caption');
 const audioButton=document.getElementById('audio');
 let audioContext=null,musicTimer=null,musicOn=false,noteIndex=0;
-const melody=[261.63,329.63,392.00,329.63,293.66,349.23,440.00,349.23,246.94,311.13,369.99,311.13,220.00,293.66,349.23,293.66];
+const melody=[261.63,329.63,392,329.63,293.66,349.23,440,349.23,246.94,311.13,369.99,311.13,220,293.66,349.23,293.66];
 function playNote(freq,when){
- const ctx=audioContext;
- const osc=ctx.createOscillator(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();
- osc.type='sine';osc.frequency.setValueAtTime(freq,when);
- filter.type='lowpass';filter.frequency.value=1500;
- gain.gain.setValueAtTime(0.0001,when);
- gain.gain.exponentialRampToValueAtTime(0.075,when+.025);
- gain.gain.exponentialRampToValueAtTime(0.0001,when+1.25);
- osc.connect(filter);filter.connect(gain);gain.connect(ctx.destination);
- osc.start(when);osc.stop(when+1.3);
+ const osc=audioContext.createOscillator(),gain=audioContext.createGain(),filter=audioContext.createBiquadFilter();
+ osc.type='sine';osc.frequency.setValueAtTime(freq,when);filter.type='lowpass';filter.frequency.value=1250;
+ gain.gain.setValueAtTime(.0001,when);gain.gain.exponentialRampToValueAtTime(.045,when+.035);gain.gain.exponentialRampToValueAtTime(.0001,when+1.5);
+ osc.connect(filter);filter.connect(gain);gain.connect(audioContext.destination);osc.start(when);osc.stop(when+1.55);
 }
 function startMusic(){
- const AudioCtx=window.AudioContext||window.webkitAudioContext;
- if(!AudioCtx)return;
- audioContext=audioContext||new AudioCtx();
- audioContext.resume();
- if(musicTimer)return;
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
+ audioContext=audioContext||new AudioCtx();audioContext.resume();if(musicTimer)return;
  musicOn=true;audioButton.textContent='Ⅱ';audioButton.setAttribute('aria-label','توقف موسیقی');
- musicTimer=setInterval(()=>{
-   const now=audioContext.currentTime;
-   const f=melody[noteIndex%melody.length];
-   playNote(f,now);
-   if(noteIndex%4===0)playNote(f/2,now+.015);
-   noteIndex++;
- },620);
+ musicTimer=setInterval(()=>{const now=audioContext.currentTime;const f=melody[noteIndex%melody.length];playNote(f,now);if(noteIndex%4===0)playNote(f/2,now+.02);noteIndex++},690);
 }
-function stopMusic(){
- if(musicTimer){clearInterval(musicTimer);musicTimer=null}
- musicOn=false;audioButton.textContent='♫';audioButton.setAttribute('aria-label','پخش موسیقی');
- if(audioContext)audioContext.suspend();
-}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}musicOn=false;audioButton.textContent='♫';audioButton.setAttribute('aria-label','پخش موسیقی');if(audioContext)audioContext.suspend()}
 audioButton.addEventListener('click',()=>musicOn?stopMusic():startMusic());
+openGift.addEventListener('click',()=>{
+ intro.classList.add('open');startMusic();
+ setTimeout(()=>{intro.classList.add('hide');stage.classList.add('ready');caption.classList.add('show');audioButton.classList.add('show')},950);
+});
 async function main(){
  try{
   const THREE=await import('three');
   const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
   const scene=new THREE.Scene();
   const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,100);
-  camera.position.set(0,2.25,9.5);
-  camera.lookAt(0,2.1,0);
-  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
-  renderer.setSize(innerWidth,innerHeight);
-  renderer.setClearColor(0x000000,1);
-  renderer.outputColorSpace=THREE.SRGBColorSpace;
-  renderer.toneMapping=THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=1.2;
+  camera.position.set(0,2.4,9.7);camera.lookAt(0,2.15,0);
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);
+  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
   stage.appendChild(renderer.domElement);
-  scene.add(new THREE.HemisphereLight(0xffedf2,0x172016,2.1));
-  const key=new THREE.DirectionalLight(0xfff3ed,3.1);key.position.set(-4,7,6);scene.add(key);
-  const fill=new THREE.DirectionalLight(0xffffff,1.7);fill.position.set(4,4,5);scene.add(fill);
-  const rim=new THREE.DirectionalLight(0xb94a69,2.4);rim.position.set(1,5,-4);scene.add(rim);
-  const bloomLight=new THREE.PointLight(0xffdce5,1.15,7);bloomLight.position.set(-1.5,3.8,2.2);scene.add(bloomLight);
-  const bouquet=new THREE.Group();bouquet.position.y=0;scene.add(bouquet);
+  scene.add(new THREE.HemisphereLight(0xffedf2,0x182018,2));
+  const key=new THREE.DirectionalLight(0xfff3ed,3.2);key.position.set(-4,7,6);scene.add(key);
+  const fill=new THREE.DirectionalLight(0xffffff,1.5);fill.position.set(4,4,5);scene.add(fill);
+  const rim=new THREE.DirectionalLight(0xb94a69,2.2);rim.position.set(1,5,-4);scene.add(rim);
+  const bouquet=new THREE.Group();scene.add(bouquet);
   const loader=new GLTFLoader();
   loader.load('./models/lily.glb',gltf=>{
    const source=gltf.scene;
-   const bounds=new THREE.Box3().setFromObject(source);
-   const size=bounds.getSize(new THREE.Vector3());
-   const center=bounds.getCenter(new THREE.Vector3());
+   const bounds=new THREE.Box3().setFromObject(source),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
    source.position.sub(center);
    if(size.x>size.y&&size.x>size.z)source.rotation.z=Math.PI/2;
    else if(size.z>size.y&&size.z>size.x)source.rotation.x=-Math.PI/2;
-   const rotatedBounds=new THREE.Box3().setFromObject(source);
-   const rotatedSize=rotatedBounds.getSize(new THREE.Vector3());
-   source.position.y-=rotatedBounds.min.y;
-   source.scale.setScalar(4.35/Math.max(rotatedSize.y,.01));
-   // Each source model is already a complete upright lily stem:
-   // three open blooms, two buds and natural leaves. Keep its local
-   // ground offset intact by placing each clone inside its own group.
-   // Three complete lilies make a compact, upright florist-style bouquet.
-   // Keep the stems close together so the foliage reads as one natural bundle.
-   const positions=[
-    [-.34,0,.08,.91,-.09],
-    [0,0,-.12,1.04,0],
-    [.34,0,.10,.92,.09]
-   ];
-   positions.forEach(([x,y,z,scale,lean],i)=>{
-    const stem=new THREE.Group();
-    const flower=source.clone(true);
-    flower.scale.multiplyScalar(scale);
-    flower.rotation.y=(i-2)*.24;
-    flower.rotation.x=lean*.12;
-    stem.add(flower);
-    stem.position.set(x,y,z);
-    stem.rotation.z=lean;
-    bouquet.add(stem);
+   const upright=new THREE.Box3().setFromObject(source),uprightSize=upright.getSize(new THREE.Vector3());
+   source.position.y-=upright.min.y;source.scale.setScalar(4.65/Math.max(uprightSize.y,.01));
+   const placements=[[-.48,0,.12,.91,-.10],[0,0,-.08,1.04,0],[.48,0,.14,.91,.10]];
+   placements.forEach(([x,y,z,s,lean],i)=>{
+    const flower=source.clone(true);flower.scale.multiplyScalar(s);flower.rotation.y=(i-1)*.25;
     flower.traverse(obj=>{
-     if(!obj.isMesh)return;
-     obj.castShadow=true;obj.receiveShadow=true;
-     const tint=mat=>{
-      const m=mat.clone();
-      if(m.color && m.color.r>.55 && m.color.g>.35){
-       if(i===0||i===2){m.color.set('#a7193d');if(m.emissive)m.emissive.set('#25030b')}
-       else {m.color.set('#fff8f4')}
-      }
-      return m;
-     };
-     obj.material=Array.isArray(obj.material)?obj.material.map(tint):tint(obj.material);
+     if(!obj.isMesh)return;obj.castShadow=true;obj.receiveShadow=true;
+     const recolor=mat=>{const m=mat.clone();if(m.color&&m.color.r>.55&&m.color.g>.35){if(i!==1){m.color.set('#a7193d');if(m.emissive)m.emissive.set('#25030b')}else m.color.set('#fff8f4')}return m};
+     obj.material=Array.isArray(obj.material)?obj.material.map(recolor):recolor(obj.material);
     });
+    const stem=new THREE.Group();stem.add(flower);stem.position.set(x,y,z);stem.rotation.z=lean;bouquet.add(stem);
    });
-   // Elegant layered florist paper: broad folded shoulders tapering
-   // naturally into a narrow gathered base, rather than a bucket shape.
-   const wrap=new THREE.Group();
-   const makePanel=(points,color,z,opacity=1)=>{
-    const shape=new THREE.Shape();
-    shape.moveTo(points[0][0],points[0][1]);
-    for(let i=1;i<points.length;i++)shape.lineTo(points[i][0],points[i][1]);
-    shape.closePath();
-    const mesh=new THREE.Mesh(
-     new THREE.ShapeGeometry(shape,24),
-     new THREE.MeshStandardMaterial({color,roughness:.96,side:THREE.DoubleSide,transparent:opacity<1,opacity})
-    );
-    mesh.position.z=z;
-    wrap.add(mesh);
-    return mesh;
-   };
-   // Back sheet peeks above the front in two soft, pointed folds.
-   makePanel([[-1.02,1.58],[-.82,2.02],[-.18,1.76],[.18,2.08],[.92,1.62],[.34,.10],[0,-.18],[-.34,.10]],0xb9a9a0,-.30);
-   // Front sheet has a clean V-shaped florist fold.
-   makePanel([[-1.12,1.43],[0,1.78],[1.08,1.42],[.43,.20],[.12,-.22],[-.12,-.22],[-.43,.20]],0xe9e0d7,.34);
-   // Narrow side folds add depth without making the bouquet look boxed.
-   makePanel([[-1.12,1.43],[-.70,1.22],[-.26,.02],[-.43,.20]],0xd0c2b9,.36);
-   makePanel([[1.08,1.42],[.68,1.20],[.26,.02],[.43,.20]],0xc9b9b0,.37);
-   // A slim wine-red satin tie gathers the paper at the stems.
-   const ribbonMat=new THREE.MeshStandardMaterial({color:0x74152f,metalness:.12,roughness:.34});
-   const tie=new THREE.Mesh(new THREE.TorusGeometry(.245,.026,10,64),ribbonMat);
-   tie.position.set(0,.22,.40);
-   tie.rotation.x=Math.PI/2;
-   wrap.add(tie);
-   const bowLoop=new THREE.Mesh(new THREE.TorusGeometry(.115,.026,10,40),ribbonMat);
-   bowLoop.position.set(-.12,.39,.43);
-   bowLoop.scale.set(1.45,.68,1);
-   bowLoop.rotation.z=-.42;
-   wrap.add(bowLoop);
-   const bowLoop2=bowLoop.clone();
-   bowLoop2.position.x=.12;
-   bowLoop2.rotation.z=.42;
-   wrap.add(bowLoop2);
-   const bowKnot=new THREE.Mesh(new THREE.SphereGeometry(.052,16,12),ribbonMat);
-   bowKnot.position.set(0,.39,.46);
-   wrap.add(bowKnot);
-   bouquet.add(wrap);
-   status.textContent='';
-  },undefined,error=>{
-   console.error(error);status.textContent='';fallback.style.display='grid';
-  });
-  const clock=new THREE.Clock();
+   // Fine drifting lights add depth without competing with the flowers.
+   const count=180,positions=new Float32Array(count*3);
+   for(let i=0;i<count;i++){positions[i*3]=(Math.random()-.5)*8;positions[i*3+1]=Math.random()*6;positions[i*3+2]=(Math.random()-.5)*3-1}
+   const dustGeo=new THREE.BufferGeometry();dustGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));
+   const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xd9a5ae,size:.018,transparent:true,opacity:.48,depthWrite:false}));scene.add(dust);
+  },undefined,error=>{console.error(error);fallback.style.display='grid'});
+  const clock=new THREE.Clock();let targetX=0,targetY=0;
+  addEventListener('pointermove',e=>{targetX=(e.clientX/innerWidth-.5)*.12;targetY=(e.clientY/innerHeight-.5)*.07});
   function animate(){
-   requestAnimationFrame(animate);
-   const t=clock.getElapsedTime();
-   bouquet.rotation.y=Math.sin(t*.22)*.035;
+   requestAnimationFrame(animate);const t=clock.getElapsedTime();
+   bouquet.rotation.y+=(targetX+Math.sin(t*.22)*.025-bouquet.rotation.y)*.025;
+   bouquet.rotation.x+=(targetY-bouquet.rotation.x)*.025;
    bouquet.position.y=Math.sin(t*.55)*.018;
+   if(scene.children.length>0){const dust=scene.children.find(o=>o.isPoints);if(dust){const p=dust.geometry.attributes.position;for(let i=0;i<p.count;i++){p.array[i*3+1]+=.0015;if(p.array[i*3+1]>6)p.array[i*3+1]=0}p.needsUpdate=true}}
    renderer.render(scene,camera);
   }
   animate();
-  addEventListener('resize',()=>{
-   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
-  });
- }catch(error){
-  console.error(error);status.textContent='';fallback.style.display='grid';
- }
+  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+ }catch(error){console.error(error);fallback.style.display='grid'}
 }
 main();
 </script>
