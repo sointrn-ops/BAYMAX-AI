@@ -28,8 +28,8 @@ jobs:
       - name: Commit model if changed
         run: |
           set -e
-          if git diff --quiet -- models/lily.glb; then
-            echo "Model is already current."
+          if git diff --quiet -- models/lily.glb && git ls-files --error-unmatch models/lily.glb >/dev/null 2>&1; then
+            echo "Model is already committed and current."
             exit 0
           fi
           git config user.name "github-actions[bot]"
