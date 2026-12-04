@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#050505">
-<title>LILY — NOIR | White Lily</title>
-<meta name="description" content="A quiet, interactive botanical portrait of the white oriental lily.">
+<title>LILY — NOIR | White & Crimson Lilies</title>
+<meta name="description" content="An interactive botanical portrait of an upright arrangement of white and crimson oriental lilies.">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Italiana&display=swap');
 :root{color-scheme:dark;--paper:#eeeae4;--muted:#8d8982;--line:rgba(238,234,228,.17);--wine:#a56f69}
@@ -52,8 +52,8 @@ h1 em{font-style:normal;color:#b8aaa0}
 <div class="ambient"></div><div class="grain"></div>
 <header><div class="wordmark">LILY <span>—</span> NOIR</div><div class="edition">BOTANICAL STUDY<br>VOL. 01 &nbsp; / &nbsp; 2026</div></header>
 <div class="side-note">A PORTRAIT OF STILLNESS</div>
-<main class="hero"><div class="eyebrow">The oriental lily</div><h1>White<br><em>silence.</em></h1><div class="description">An intimate study of form, light and the quiet elegance of a flower.</div></main>
-<div class="bottom-line"><span>FLORAL OBJECT Nº 001</span><span class="hint">MOVE TO EXPLORE &nbsp; · &nbsp; DRAG ON TOUCH</span><span>LILY — NOIR</span></div>
+<main class="hero"><div class="eyebrow">White & crimson lilies</div><h1>Still<br><em>in bloom.</em></h1><div class="description">An upright arrangement of white and crimson lilies, shaped by light, movement and botanical detail.</div></main>
+<div class="bottom-line"><span>WHITE × CRIMSON · Nº 001</span><span class="hint">MOVE TO EXPLORE &nbsp; · &nbsp; DRAG ON TOUCH</span><span>LILY — NOIR</span></div>
 <div class="loader" id="loader">ARRANGING THE FLOWERS</div>
 <div class="error" id="error">THE FLOWER MODEL COULD NOT BE LOADED.<br>Check your connection and try again.<br><button onclick="location.reload()">TRY AGAIN</button></div>
 <script type="module">
@@ -90,11 +90,33 @@ async function init(){
    const scale=4.75/Math.max(dimensions.x,dimensions.y,dimensions.z);
    source.scale.setScalar(scale);
    const arrangement=[
-    [-1.12,-.12,-.22,.91,-.12],[-.57,.05,.22,1.02,-.05],
-    [0,.14,-.25,1.08,0],[.62,.02,.22,1.0,.07],[1.13,-.13,-.18,.9,.13]
+    [-1.12,-.12,-.22,.91,-.12,false],[-.57,.05,.22,1.02,-.05,true],
+    [0,.14,-.25,1.08,0,false],[.62,.02,.22,1.0,.07,true],[1.13,-.13,-.18,.9,.13,false]
    ];
-   arrangement.forEach(([x,y,z,s,turn],i)=>{
-    const stem=new THREE.Group();const flower=source.clone(true);
+   function makeLilyVariant(isCrimson){
+    const flower=source.clone(true);
+    flower.traverse(node=>{
+     if(!node.isMesh) return;
+     const recolor=material=>{
+      if(!material || !material.color) return material;
+      const m=material.clone();
+      const c=m.color;
+      const max=Math.max(c.r,c.g,c.b), min=Math.min(c.r,c.g,c.b);
+      const saturation=max===0?0:(max-min)/max;
+      // Preserve green foliage and dark details; tint pale petals only.
+      if(isCrimson && max>.48 && saturation<.42){
+       m.color.set('#a51f36');
+       if(m.emissive) m.emissive.set('#26030a');
+       m.roughness=Math.min(m.roughness??.5,.48);
+      }
+      return m;
+     };
+     node.material=Array.isArray(node.material)?node.material.map(recolor):recolor(node.material);
+    });
+    return flower;
+   }
+   arrangement.forEach(([x,y,z,s,turn,isCrimson])=>{
+    const stem=new THREE.Group();const flower=makeLilyVariant(isCrimson);
     flower.scale.multiplyScalar(s);stem.add(flower);
     stem.position.set(x,y,z);stem.rotation.z=turn;
     bouquet.add(stem);
