@@ -1571,7 +1571,7 @@
       const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * aspect);
       const fitByHeight = bouquetSphere.radius / Math.sin(verticalFov / 2);
       const fitByWidth = bouquetSphere.radius / Math.sin(horizontalFov / 2);
-      const cam_dist = Math.max(fitByHeight, fitByWidth) * 1.16;
+      const cam_dist = Math.max(fitByHeight, fitByWidth) * 1.10;
 
       const target = bouquetSphere.center.clone();
       const cosEl = Math.cos(elevation), sinEl = Math.sin(elevation);
