@@ -786,7 +786,7 @@
     for (let i = 0; i < Nu; i++) {
       const u = i / (Nu - 1);
       const rowP = [], rowC = [], rowEff = [];
-      let r = r_base * (1.0 - u) + r_tip * u;
+      let r = r_base * Math.pow(1.0 - u, 0.72) + r_tip * u;
       if (u > 0.90) {
         r *= 1.0 + 0.25 * smoothstep(0.90, 1.0, u);
       }
@@ -1282,23 +1282,12 @@
 
     const stem_curves = [];
     for (const [p0, p1, p2, p3, rb, rt, wt0, wt1, st0, st1] of stems_spec) {
-      const res = generateStemTube(p0, p1, p2, p3, rb, rt, 38, 13, c_stem_base, c_stem_tip, wt0, wt1, st0, st1);
+      const res = generateStemTube(p0, p1, p2, p3, rb, rt, 64, 17, c_stem_base, c_stem_tip, wt0, wt1, st0, st1);
       bouquetGroup.add(res.group);
       stem_curves.push({ centers: res.centers, tangents: res.tangents });
     }
 
-    // 2. Pedicels
-    const pedicels_spec = [
-      [[0.12, 0.08, 0.07], [0.19, 0.20, 0.15], [0.24, 0.29, 0.23], [0.27, 0.36, 0.30], 0.030, 0.025, 0.85, 1.9, 1.2, 2.4],
-      [[-0.15, 0.52, -0.03], [-0.23, 0.68, 0.04], [-0.29, 0.80, 0.10], [-0.34, 0.90, 0.15], 0.028, 0.024, 1.0, 2.1, 1.35, 2.55],
-      [[-0.14, -0.45, -0.04], [-0.25, -0.34, 0.05], [-0.33, -0.25, 0.12], [-0.38, -0.18, 0.18], 0.027, 0.023, 1.1, 2.2, 1.45, 2.65],
-      [[0.02, 1.12, -0.09], [0.05, 1.30, -0.06], [0.07, 1.46, -0.04], [0.08, 1.60, -0.02], 0.025, 0.021, 1.25, 2.3, 1.6, 2.75],
-      [[0.10, 0.34, 0.10], [0.28, 0.66, 0.02], [0.42, 0.94, -0.04], [0.50, 1.16, -0.08], 0.025, 0.021, 1.3, 2.35, 1.65, 2.8]
-    ];
-    for (const [p0, p1, p2, p3, rb, rt, wt0, wt1, st0, st1] of pedicels_spec) {
-      const res = generateStemTube(p0, p1, p2, p3, rb, rt, 22, 11, c_stem_base, c_stem_tip, wt0, wt1, st0, st1);
-      bouquetGroup.add(res.group);
-    }
+    // The main stems already meet each bloom; separate duplicate pedicels made the bouquet look tangled.
 
     // 3. Lanceolate Leaves (15 leaves)
     const leaves_spec = [
