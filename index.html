@@ -87,7 +87,11 @@ async function start(){
   const bouquet=new THREE.Group();scene.add(bouquet);
   const stems=[];
   let pointerX=0,pointerY=0,targetX=0,targetY=0;
-  const modelUrl='./models/lily.glb';
+  const modelUrls=[
+   new URL('./models/lily.glb?v=91224ad',document.baseURI).href,
+   'https://raw.githubusercontent.com/sointrn-ops/Lily-Noir/main/models/lily.glb',
+   'https://cdn.jsdelivr.net/gh/sointrn-ops/Lily-Noir@main/models/lily.glb'
+  ];
   function normalize(root){
    const box=new THREE.Box3().setFromObject(root);
    const center=box.getCenter(new THREE.Vector3());
@@ -99,29 +103,40 @@ async function start(){
    root.scale.setScalar(scale);
    root.position.y=-.2;
   }
-  detail.textContent='Downloading the lily model…';
   const loader=new GLTFLoader();
-  let finished=false;
-  const timeout=setTimeout(()=>{
-   if(!finished)showError('THE MODEL IS TAKING TOO LONG','The 3D engine loaded, but the flower model did not respond. Check the model host or network connection.');
-  },25000);
-  loader.load(modelUrl,gltf=>{
-   finished=true;clearTimeout(timeout);
-   const original=gltf.scene;normalize(original);
-   const placements=[[-1.75,-.08,-.2,.88],[-1.2,.02,.55,.95],[-.65,.05,-.35,1.02],[-.1,.12,.4,1.05],[.55,.08,-.4,1.02],[1.15,0,.45,.96],[1.7,-.1,-.2,.88],[-.95,-.2,1,.78],[.95,-.2,1,.8]];
-   placements.forEach(([x,y,z,s],i)=>{
-    const stem=new THREE.Group(),flower=original.clone(true);
-    flower.scale.multiplyScalar(s);stem.add(flower);
-    stem.position.set(x,y,z);stem.rotation.z=(i-4)*.025;
-    bouquet.add(stem);stems.push({stem,phase:i*.7,amp:.018+(i%3)*.008});
+  let finished=false,attemptTimer;
+  function showModelError(index,lastError){
+   if(index>=modelUrls.length){
+    finished=true;
+    showError('FLOWERS UNAVAILABLE','The 3D engine started, but all 3 model addresses failed. Reload the page or try another network. Details: '+String(lastError?.message||lastError||'model request failed').slice(0,100));
+    console.error('All lily model URLs failed',lastError);
+    return;
+   }
+   const url=modelUrls[index];
+   detail.textContent='Loading flower model · source '+(index+1)+' of '+modelUrls.length+'…';
+   clearTimeout(attemptTimer);
+   attemptTimer=setTimeout(()=>showModelError(index+1,new Error('Request timed out: '+url)),14000);
+   loader.load(url,gltf=>{
+    if(finished)return;
+    finished=true;clearTimeout(attemptTimer);
+    const original=gltf.scene;normalize(original);
+    const placements=[[-1.75,-.08,-.2,.88],[-1.2,.02,.55,.95],[-.65,.05,-.35,1.02],[-.1,.12,.4,1.05],[.55,.08,-.4,1.02],[1.15,0,.45,.96],[1.7,-.1,-.2,.88],[-.95,-.2,1,.78],[.95,-.2,1,.8]];
+    placements.forEach(([x,y,z,s],i)=>{
+     const stem=new THREE.Group(),flower=original.clone(true);
+     flower.scale.multiplyScalar(s);stem.add(flower);
+     stem.position.set(x,y,z);stem.rotation.z=(i-4)*.025;
+     bouquet.add(stem);stems.push({stem,phase:i*.7,amp:.018+(i%3)*.008});
+    });
+    bouquet.position.y=-.15;status.classList.add('hidden');
+   },progress=>{
+    if(progress.total)detail.textContent='Loading flower model · '+Math.round(progress.loaded/progress.total*100)+'%';
+   },error=>{
+    clearTimeout(attemptTimer);
+    console.warn('Lily source failed:',url,error);
+    showModelError(index+1,error);
    });
-   bouquet.position.y=-.15;status.classList.add('hidden');
-  },progress=>{
-   if(progress.total)detail.textContent='Downloading the lily model… '+Math.round(progress.loaded/progress.total*100)+'%';
-  },error=>{
-   finished=true;clearTimeout(timeout);console.error('Lily model load failed:',error);
-   showError('FLOWERS UNAVAILABLE','The 3D engine is running, but the flower file could not be downloaded. The model host may be blocked or unavailable.');
-  });
+  }
+  showModelError(0,new Error('Starting model download'));
   const dustCount=260,positions=new Float32Array(dustCount*3);
   for(let i=0;i<dustCount;i++){positions[i*3]=(Math.random()-.5)*12;positions[i*3+1]=(Math.random()-.5)*8;positions[i*3+2]=(Math.random()-.5)*7;}
   const dustGeo=new THREE.BufferGeometry();dustGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));
