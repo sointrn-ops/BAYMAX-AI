@@ -76,9 +76,13 @@ loader.load('./models/lily.glb', (gltf) => {
   const center = bounds.getCenter(new THREE.Vector3());
   const maxDim = Math.max(size.x, size.y, size.z) || 1;
 
-  flower.position.sub(center);
-  flower.scale.setScalar(4.7 / maxDim);
-  flower.position.y -= (bounds.min.y - center.y) * (4.7 / maxDim);
+  const modelScale = 4.7 / maxDim;
+  flower.scale.setScalar(modelScale);
+  flower.position.set(
+    -center.x * modelScale,
+    -bounds.min.y * modelScale,
+    -center.z * modelScale
+  );
 
   flower.traverse((node) => {
     if (!node.isMesh) return;
