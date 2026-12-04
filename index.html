@@ -3,224 +3,186 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#050505">
-<title>LILY — NOIR | White & Crimson Lilies</title>
-<meta name="description" content="An interactive botanical portrait of an upright arrangement of white and crimson oriental lilies.">
+<meta name="theme-color" content="#080607">
+<title>A little something for you — LILY NOIR</title>
+<meta name="description" content="A personal flower gift, made with love. An interactive bouquet of white and crimson lilies.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Italiana&display=swap" rel="stylesheet">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Italiana&display=swap');
-:root{color-scheme:dark;--paper:#eeeae4;--muted:#8d8982;--line:rgba(238,234,228,.17);--wine:#a56f69}
+:root{color-scheme:dark;--ink:#f3eee8;--muted:#a59a92;--wine:#8f233c;--rose:#c58d8d;--line:rgba(243,238,232,.16)}
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050505;color:var(--paper)}
-body{font-family:'DM Sans',sans-serif}
-canvas{position:fixed;inset:0;display:block;z-index:0}
-.ambient{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 42% 56% at 50% 43%,rgba(108,91,79,.16),transparent 75%),linear-gradient(180deg,rgba(0,0,0,.24),transparent 24%,transparent 68%,rgba(0,0,0,.68))}
-.grain{position:fixed;inset:-50%;z-index:2;pointer-events:none;opacity:.055;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");transform:rotate(8deg)}
-header{position:fixed;z-index:3;top:0;left:0;right:0;padding:34px 4.5vw;display:flex;justify-content:space-between;align-items:center}
-.wordmark{font-size:11px;font-weight:600;letter-spacing:.34em}
-.wordmark span{color:var(--wine)}
-.edition{font-size:8px;line-height:1.9;letter-spacing:.2em;color:var(--muted);text-align:right}
-.side-note{position:fixed;z-index:3;left:4.5vw;top:48%;writing-mode:vertical-rl;transform:rotate(180deg);font-size:8px;letter-spacing:.28em;color:#77716c}
-.hero{position:fixed;z-index:3;left:9vw;bottom:10vh;pointer-events:none}
-.eyebrow{display:flex;align-items:center;gap:12px;color:#b48b7e;font-size:8px;letter-spacing:.28em;text-transform:uppercase}
-.eyebrow:before{content:"";width:28px;height:1px;background:var(--wine)}
-h1{font-family:'Italiana',serif;font-size:clamp(54px,8.2vw,112px);font-weight:400;line-height:.83;letter-spacing:-.045em;margin:19px 0 17px}
-h1 em{font-style:normal;color:#b8aaa0}
-.description{font-size:10px;line-height:1.9;letter-spacing:.055em;color:#a49d95;max-width:250px}
-.bottom-line{position:fixed;z-index:3;left:4.5vw;right:4.5vw;bottom:31px;border-top:1px solid var(--line);padding-top:13px;display:flex;justify-content:space-between;align-items:center;color:#77716c;font-size:7px;letter-spacing:.22em;text-transform:uppercase}
-.bottom-line .hint{color:#aaa29a}
-.loader{position:fixed;z-index:4;left:50%;bottom:34px;transform:translateX(-50%);font-size:8px;letter-spacing:.2em;color:#b8aaa0;transition:opacity .7s;white-space:nowrap}
-.loader:before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--wine);margin:0 10px 1px 0;animation:pulse 1.4s infinite}
-.loader.off{opacity:0;pointer-events:none}
-.error{position:fixed;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86vw,340px);padding:22px;border:1px solid var(--line);background:rgba(5,5,5,.9);text-align:center;font-size:9px;line-height:1.8;letter-spacing:.1em;color:#c5bdb4;display:none}
+html,body{margin:0;width:100%;min-height:100%;background:#080607;color:var(--ink);font-family:'DM Sans',sans-serif}
+body{overflow:hidden}
+canvas{position:fixed;inset:0;display:block;z-index:0;opacity:0;transition:opacity 1.5s}
+body.opened canvas{opacity:1}
+.backdrop{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 53% 43%,rgba(104,45,57,.19),transparent 52%),linear-gradient(90deg,rgba(8,6,7,.96) 0%,rgba(8,6,7,.74) 34%,rgba(8,6,7,.12) 72%,rgba(8,6,7,.32) 100%),linear-gradient(0deg,rgba(8,6,7,.8),transparent 34%)}
+.noise{position:fixed;inset:-40%;z-index:8;pointer-events:none;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+header{position:fixed;z-index:5;top:0;left:0;right:0;padding:29px 5vw;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:10px;font-weight:600;letter-spacing:.34em}.brand span{color:var(--rose)}
+.edition{font-size:8px;line-height:1.9;letter-spacing:.2em;color:#9b8e88;text-align:right}
+.intro{position:fixed;z-index:6;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 43%,#28151b 0%,#100b0e 43%,#080607 78%);transition:opacity 1s,visibility 1s}
+.intro.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.intro-inner{text-align:center;width:min(90vw,520px);padding:30px}
+.kicker{font-size:8px;letter-spacing:.34em;color:#c18c8b;text-transform:uppercase}
+.intro h1{font:400 clamp(50px,9vw,88px)/.94 'Italiana',serif;margin:25px 0 17px}
+.intro p{font-size:11px;line-height:2;color:#b9aaa4;letter-spacing:.04em;margin:0 auto 34px;max-width:290px}
+.envelope{width:128px;height:91px;margin:0 auto 35px;position:relative;background:linear-gradient(145deg,#d9c6b7,#9e776e);clip-path:polygon(0 0,100% 0,100% 100%,0 100%);box-shadow:0 20px 70px #000}
+.envelope:before{content:"";position:absolute;inset:0;background:linear-gradient(34deg,transparent 49%,#e8d8ca 50%,transparent 51%),linear-gradient(-34deg,transparent 49%,#c9afa1 50%,transparent 51%)}
+.envelope:after{content:"";position:absolute;left:0;right:0;top:0;height:65%;background:#b89587;clip-path:polygon(0 0,100% 0,50% 100%);filter:brightness(1.08)}
+.seal{position:absolute;z-index:2;left:50%;top:48%;transform:translate(-50%,-50%);width:29px;height:29px;border-radius:50%;background:#70283b;border:1px solid #d5aaa0;display:grid;place-items:center;color:#e8c9bc;font:16px 'Italiana',serif}
+.primary{border:1px solid rgba(218,173,165,.65);background:linear-gradient(110deg,#63283a,#8e3d4c);color:#fff4ef;padding:14px 25px;font:9px 'DM Sans';letter-spacing:.23em;cursor:pointer;transition:.25s}
+.primary:hover{transform:translateY(-2px);box-shadow:0 12px 35px #6b253944}
+.stage{position:fixed;z-index:3;inset:0;opacity:0;visibility:hidden;transition:opacity 1.4s .2s,visibility 1.4s}
+body.opened .stage{opacity:1;visibility:visible}
+.copy{position:absolute;left:9vw;bottom:15vh;max-width:340px;pointer-events:none;text-shadow:0 2px 24px #000}
+.eyebrow{font-size:8px;letter-spacing:.3em;color:#d0a19a;text-transform:uppercase}
+.copy h2{font:400 clamp(55px,8vw,100px)/.88 'Italiana',serif;margin:18px 0 17px;letter-spacing:-.035em}
+.copy h2 em{font-style:normal;color:#c99b98}
+.message{font:italic 16px/1.7 'Italiana',serif;color:#d9c8c0;max-width:290px;white-space:pre-wrap}
+.signature{font-size:9px;letter-spacing:.2em;color:#b9948c;margin-top:22px;text-transform:uppercase}
+.actions{position:fixed;z-index:6;right:5vw;bottom:6vh;display:flex;gap:9px}
+.ghost{background:rgba(12,8,10,.5);border:1px solid var(--line);color:#e8dcd5;padding:11px 15px;font:8px 'DM Sans';letter-spacing:.16em;cursor:pointer;backdrop-filter:blur(12px)}
+.ghost:hover{border-color:#b98788}
+.panel{position:fixed;z-index:9;right:5vw;top:88px;width:min(330px,90vw);padding:22px;background:rgba(18,12,15,.94);border:1px solid var(--line);backdrop-filter:blur(18px);box-shadow:0 25px 80px #0009;display:none}
+.panel.show{display:block}
+.panel h3{font:25px 'Italiana';margin:0 0 6px}
+.panel p{font-size:9px;color:#b6a7a0;line-height:1.7;margin:0 0 18px}
+label{display:block;font-size:8px;letter-spacing:.16em;color:#c7a6a0;margin:13px 0 6px}
+input,textarea{width:100%;border:1px solid #57434a;background:#100b0e;color:#f5eae5;padding:11px;font:11px 'DM Sans';outline:none}
+textarea{resize:vertical;min-height:76px}
+.panel .primary{width:100%;margin-top:16px}
+.close{float:right;border:0;background:none;color:#bca9a2;font-size:18px;cursor:pointer}
+.footer{position:fixed;z-index:5;left:5vw;right:5vw;bottom:24px;display:flex;justify-content:space-between;color:#847771;font-size:7px;letter-spacing:.22em;text-transform:uppercase;pointer-events:none}
+.loader{position:fixed;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);font-size:8px;letter-spacing:.2em;color:#c7a6a0;display:none}
+body.opened.loading .loader{display:block}
+.error{position:fixed;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86vw,340px);padding:22px;background:#100b0e;border:1px solid var(--line);text-align:center;font-size:10px;line-height:1.8;display:none}
 .error.show{display:block}
-.error button{margin-top:14px;background:none;border:1px solid #75635b;color:var(--paper);padding:9px 16px;font:inherit;letter-spacing:.16em;cursor:pointer}
-@keyframes pulse{50%{opacity:.25;transform:scale(.7)}}
-@media(max-width:650px){
- header{padding:24px 23px}.side-note{display:none}
- .hero{left:8vw;bottom:12vh}h1{font-size:clamp(55px,15vw,86px)}
- .description{max-width:220px;font-size:9px}
- .bottom-line{left:23px;right:23px;bottom:20px}.bottom-line .hint{display:none}
- .loader{bottom:57px}
-}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}}
+@media(max-width:650px){header{padding:22px 22px}.copy{left:8vw;bottom:17vh;max-width:260px}.copy h2{font-size:68px}.message{font-size:14px}.actions{right:22px;bottom:6vh}.footer{left:22px;right:22px;bottom:17px}.footer span:nth-child(2){display:none}.backdrop{background:linear-gradient(90deg,rgba(8,6,7,.45),rgba(8,6,7,.08)),linear-gradient(0deg,rgba(8,6,7,.9),transparent 70%) } }
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
 </style>
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
-</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
-<body>
-<div class="ambient"></div><div class="grain"></div>
-<header><div class="wordmark">LILY <span>—</span> NOIR</div><div class="edition">BOTANICAL STUDY<br>VOL. 01 &nbsp; / &nbsp; 2026</div></header>
-<div class="side-note">A PORTRAIT OF STILLNESS</div>
-<main class="hero"><div class="eyebrow">White & crimson lilies</div><h1>Still<br><em>in bloom.</em></h1><div class="description">An upright arrangement of white and crimson lilies, shaped by light, movement and botanical detail.</div></main>
-<div class="bottom-line"><span>WHITE × CRIMSON · Nº 001</span><span class="hint">MOVE TO EXPLORE &nbsp; · &nbsp; DRAG ON TOUCH</span><span>LILY — NOIR</span></div>
-<div class="loader" id="loader">ARRANGING THE FLOWERS</div>
-<div class="error" id="error">THE FLOWER MODEL COULD NOT BE LOADED.<br>Check your connection and try again.<br><button onclick="location.reload()">TRY AGAIN</button></div>
+<body class="loading">
+<div class="backdrop"></div><div class="noise"></div>
+<header><div class="brand">LILY <span>—</span> NOIR</div><div class="edition">A FLOWER GIFT<br>MADE JUST FOR YOU</div></header>
+<section class="intro" id="intro">
+ <div class="intro-inner">
+  <div class="kicker">A small moment, just for you</div>
+  <h1>Something<br><em>beautiful awaits.</em></h1>
+  <div class="envelope"><div class="seal">L</div></div>
+  <p>A little collection of flowers, wrapped in a thought of you.</p>
+  <button class="primary" id="openGift">OPEN YOUR GIFT</button>
+ </div>
+</section>
+<main class="stage">
+ <div class="copy">
+  <div class="eyebrow">A bouquet of white & crimson lilies</div>
+  <h2 id="heading">For<br><em>someone.</em></h2>
+  <div class="message" id="message">Some things are too lovely for ordinary words.</div>
+  <div class="signature" id="signature">WITH WARMTH</div>
+ </div>
+</main>
+<div class="loader" id="loader">BRINGING YOUR FLOWERS TO LIFE</div>
+<div class="actions"><button class="ghost" id="editBtn">PERSONALIZE</button><button class="ghost" id="shareBtn">SHARE GIFT ↗</button></div>
+<section class="panel" id="panel">
+ <button class="close" id="closePanel" aria-label="Close">×</button>
+ <h3>Make it personal.</h3>
+ <p>Write a name and a few words. Your gift link will carry this message with it.</p>
+ <label for="to">THEIR NAME</label><input id="to" maxlength="32" placeholder="A name or nickname">
+ <label for="words">YOUR MESSAGE</label><textarea id="words" maxlength="240" placeholder="Write something from the heart..."></textarea>
+ <label for="from">FROM</label><input id="from" maxlength="32" placeholder="Your name">
+ <button class="primary" id="saveGift">SAVE THIS GIFT</button>
+</section>
+<div class="footer"><span>WHITE × CRIMSON · LILIES</span><span>MADE OF FLOWERS & THOUGHT</span><span>LILY NOIR · 001</span></div>
+<div class="error" id="error">The flowers could not load. Please check your connection and refresh.</div>
 <script type="module">
-const loading=document.getElementById('loader');
-const errorBox=document.getElementById('error');
-const fail=()=>{loading.classList.add('off');errorBox.classList.add('show')};
-
-async function init(){
- try{
-  const [THREE,{GLTFLoader}]=await Promise.all([
-   import('three'),
-   import('three/addons/loaders/GLTFLoader.js')
-  ]);
-
-  const scene=new THREE.Scene();
-  scene.background=new THREE.Color(0x050505);
-
-  const camera=new THREE.PerspectiveCamera( thirtyTwo(),innerWidth/innerHeight,.1,100);
-  camera.position.set(.35,2.25,10.8);
-  camera.lookAt(.45,2.05,0);
-
-  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
-  renderer.setSize(innerWidth,innerHeight);
-  renderer.outputColorSpace=THREE.SRGBColorSpace;
-  renderer.toneMapping=THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=1.2;
-  renderer.shadowMap.enabled=true;
-  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-  document.body.appendChild(renderer.domElement);
-
-  scene.add(new THREE.HemisphereLight(0xf5eee8,0x211715,2.0));
-  const key=new THREE.DirectionalLight(0xffe6d4,4.2);
-  key.position.set(-3,7,5);key.castShadow=true;scene.add(key);
-  const rim=new THREE.DirectionalLight(0xd8e2ff,3.0);
-  rim.position.set(4,4,-4);scene.add(rim);
-  const front=new THREE.PointLight(0xfff0e5,16,15);
-  front.position.set(1,2.7,4);scene.add(front);
-  const redGlow=new THREE.PointLight(0x7d1428,5,7);
-  redGlow.position.set(2,.8,-1.5);scene.add(redGlow);
-
-  const bouquet=new THREE.Group();
-  bouquet.position.x=.95;
-  scene.add(bouquet);
-  const stems=[];
-  const loader=new GLTFLoader();
-  const url=new URL('./models/lily.glb',document.baseURI).href;
-
-  loader.load(url,gltf=>{
-   const original=gltf.scene;
-   original.updateMatrixWorld(true);
-
-   // Convert the model to an upright, stem-down orientation and find its true base.
-   original.rotation.x=-Math.PI/2;
-   original.updateMatrixWorld(true);
-   const bounds=new THREE.Box3().setFromObject(original);
-   const center=bounds.getCenter(new THREE.Vector3());
-   const height=bounds.max.y-bounds.min.y;
-   if(!Number.isFinite(height)||height<.001) throw new Error('Invalid lily model dimensions');
-   const unitScale=4.55/height;
-
-   function tintPetals(root,crimson){
-    root.traverse(node=>{
-     if(!node.isMesh) return;
-     node.castShadow=true;
-     node.receiveShadow=true;
-     const recolor=material=>{
-      if(!material?.color) return material;
-      const m=material.clone();
-      const c=m.color;
-      const max=Math.max(c.r,c.g,c.b);
-      const min=Math.min(c.r,c.g,c.b);
-      const saturation=max===0?0:(max-min)/max;
-      // Only recolor pale flower surfaces; preserve leaves and natural details.
-      if(crimson && max>.42 && saturation<.48){
-       m.color.set('#a71935');
-       if(m.emissive)m.emissive.set('#26030a');
-       m.roughness=.42;
-      }
-      if(m.roughness!==undefined)m.roughness=Math.max(.32,m.roughness);
-      return m;
-     };
-     node.material=Array.isArray(node.material)?node.material.map(recolor):recolor(node.material);
-    });
-   }
-
-   // All stems meet near one tie point; the flower heads fan outward above it.
-   const layout=[
-    {x:-.10,z:-.30,s:.91,tilt:-.19,yaw:-.58,red:false,phase:.2},
-    {x:-.04,z:.20,s:1.00,tilt:-.10,yaw:.55,red:true,phase:1.1},
-    {x:.02,z:-.48,s:1.04,tilt:-.035,yaw:-.18,red:false,phase:2.0},
-    {x:.07,z:.35,s:1.02,tilt:.10,yaw:.72,red:false,phase:2.8},
-    {x:.12,z:-.05,s:1.06,tilt:.18,yaw:-.78,red:true,phase:3.7},
-    {x:.16,z:.48,s:.91,tilt:.25,yaw:.25,red:false,phase:4.5},
-    {x:.00,z:-.68,s:.86,tilt:-.27,yaw:1.0,red:true,phase:5.2}
-   ];
-
-   layout.forEach(item=>{
-    const plant=new THREE.Group();
-    const flower=original.clone(true);
-    flower.position.set(-center.x*unitScale,-bounds.min.y*unitScale,-center.z*unitScale);
-    flower.scale.setScalar(unitScale*item.s);
-    tintPetals(flower,item.red);
-    plant.add(flower);
-    plant.position.set(item.x,.02,item.z);
-    plant.rotation.z=item.tilt;
-    plant.rotation.y=item.yaw;
-    bouquet.add(plant);
-    stems.push({plant,tilt:item.tilt,phase:item.phase});
-   });
-
-   // A restrained burgundy tie gives the stems one clear bouquet silhouette.
-   const tieMaterial=new THREE.MeshStandardMaterial({color:0x641b2b,roughness:.72,metalness:.04});
-   const tie=new THREE.Mesh(new THREE.TorusGeometry(.34,.035,10,64),tieMaterial);
-   tie.rotation.x=Math.PI/2;
-   tie.position.set(0,.64,0);
-   tie.castShadow=true;
-   bouquet.add(tie);
-
-   loading.classList.add('off');
-  },undefined,err=>{console.error('Lily model:',err);fail()});
-
-  const dustGeometry=new THREE.BufferGeometry();
-  const dustPositions=new Float32Array(130*3);
-  for(let i=0;i<130;i++){
-   dustPositions[i*3]=(Math.random()-.5)*10;
-   dustPositions[i*3+1]=Math.random()*6;
-   dustPositions[i*3+2]=(Math.random()-.5)*4;
-  }
-  dustGeometry.setAttribute('position',new THREE.BufferAttribute(dustPositions,3));
-  const dust=new THREE.Points(dustGeometry,new THREE.PointsMaterial({color:0xc9b6a4,size:.012,transparent:true,opacity:.28}));
-  scene.add(dust);
-
-  let px=0,py=0,tx=0,ty=0;
-  addEventListener('pointermove',e=>{
-   tx=(e.clientX/innerWidth-.5)*.16;
-   ty=(e.clientY/innerHeight-.5)*.09;
-  });
-  addEventListener('resize',()=>{
-   camera.aspect=innerWidth/innerHeight;
-   camera.updateProjectionMatrix();
-   renderer.setSize(innerWidth,innerHeight);
-   camera.position.z=innerWidth<650?12.4:10.8;
-  });
-
-  const clock=new THREE.Clock();
-  function frame(){
-   requestAnimationFrame(frame);
-   const t=clock.getElapsedTime();
-   px+=(tx-px)*.025;
-   py+=(ty-py)*.025;
-   bouquet.rotation.y=Math.sin(t*.16)*.018+px;
-   bouquet.position.y=.02+Math.sin(t*.48)*.018;
-   bouquet.position.x=(innerWidth<650?.05:.95)+px*.22;
-   stems.forEach(({plant,tilt,phase})=>{
-    plant.rotation.z=tilt+Math.sin(t*.62+phase)*.012;
-    plant.rotation.x=Math.cos(t*.48+phase)*.008+py*.12;
-   });
-   dust.rotation.y=t*.007;
-   renderer.render(scene,camera);
-  }
-  frame();
-
- }catch(e){console.error(e);fail()}
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const state={to:params.get('to')||'',words:params.get('words')||'Some things are too lovely for ordinary words.',from:params.get('from')||'WITH WARMTH'};
+function paint(){
+ $('heading').innerHTML=state.to?'For<br><em>'+escapeHTML(state.to)+'</em>':'For<br><em>someone.</em>';
+ $('message').textContent=state.words;
+ $('signature').textContent=state.from?'— '+state.from:'';
+ $('to').value=state.to;$('words').value=state.words;$('from').value=state.from==='WITH WARMTH'?'':state.from;
 }
-function thirtyTwo(){return 32}
-init();
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+paint();
+let started=false;
+$('openGift').addEventListener('click',()=>{document.body.classList.add('opened');$('intro').classList.add('hidden');if(!started){started=true;initScene();}});
+$('editBtn').addEventListener('click',()=>$('panel').classList.add('show'));
+$('closePanel').addEventListener('click',()=>$('panel').classList.remove('show'));
+$('saveGift').addEventListener('click',()=>{
+ state.to=$('to').value.trim();state.words=$('words').value.trim()||'Some things are too lovely for ordinary words.';state.from=$('from').value.trim()||'WITH WARMTH';paint();$('panel').classList.remove('show');
+ const url=new URL(location.href);[['to',state.to],['words',state.words],['from',state.from]].forEach(([k,v])=>v?url.searchParams.set(k,v):url.searchParams.delete(k));history.replaceState({},'',url);
+});
+$('shareBtn').addEventListener('click',async()=>{
+ const url=new URL(location.href);[['to',state.to],['words',state.words],['from',state.from]].forEach(([k,v])=>v?url.searchParams.set(k,v):url.searchParams.delete(k));
+ try{await navigator.clipboard.writeText(url.href);$('shareBtn').textContent='LINK COPIED ✓';setTimeout(()=>$('shareBtn').textContent='SHARE GIFT ↗',2200);}
+ catch{prompt('Copy your gift link:',url.href);}
+});
+async function initScene(){
+ try{
+  const [THREE,{GLTFLoader}]=await Promise.all([import('three'),import('three/addons/loaders/GLTFLoader.js')]);
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,100);
+  camera.position.set(.35,2.3,10.5);camera.lookAt(.35,2.05,0);
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);
+  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
+  scene.add(new THREE.HemisphereLight(0xffeee8,0x211218,2.1));
+  const key=new THREE.DirectionalLight(0xffe6d9,4);key.position.set(-3,7,5);key.castShadow=true;scene.add(key);
+  const rim=new THREE.DirectionalLight(0xd8d9ff,2.5);rim.position.set(4,4,-4);scene.add(rim);
+  const warm=new THREE.PointLight(0xffd7c7,14,14);warm.position.set(1,2.8,4);scene.add(warm);
+  const glow=new THREE.PointLight(0x75152d,5,8);glow.position.set(2,.8,-1.5);scene.add(glow);
+  const bouquet=new THREE.Group();bouquet.position.x=1.0;scene.add(bouquet);
+  const stems=[];const loader=new GLTFLoader();
+  loader.load('./models/lily.glb',gltf=>{
+   const original=gltf.scene;original.rotation.x=-Math.PI/2;original.updateMatrixWorld(true);
+   const bounds=new THREE.Box3().setFromObject(original);const center=bounds.getCenter(new THREE.Vector3());const height=bounds.max.y-bounds.min.y;
+   if(!Number.isFinite(height)||height<.001)throw new Error('Invalid flower model');
+   const scale=4.25/height;
+   const arrangement=[
+    {x:-.22,z:-.35,s:.92,yaw:-.58,tilt:-.18,red:false,p:0},
+    {x:-.12,z:.18,s:1.0,yaw:.55,tilt:-.10,red:true,p:1},
+    {x:-.02,z:-.5,s:1.04,yaw:-.18,tilt:-.035,red:false,p:2},
+    {x:.08,z:.35,s:1.02,yaw:.72,tilt:.10,red:false,p:3},
+    {x:.18,z:-.05,s:1.06,yaw:-.78,tilt:.18,red:true,p:4},
+    {x:.24,z:.48,s:.91,yaw:.25,tilt:.25,red:false,p:5},
+    {x:.03,z:-.68,s:.86,yaw:1.0,tilt:-.27,red:true,p:6}
+   ];
+   for(const item of arrangement){
+    const group=new THREE.Group(),flower=original.clone(true);
+    flower.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);flower.scale.setScalar(scale*item.s);
+    flower.traverse(o=>{
+     if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;
+     const tint=m=>{if(!m?.color)return m;const n=m.clone(),c=n.color,max=Math.max(c.r,c.g,c.b),min=Math.min(c.r,c.g,c.b),sat=max===0?0:(max-min)/max;
+      if(item.red&&max>.42&&sat<.48){n.color.set('#a71935');if(n.emissive)n.emissive.set('#26030a');}
+      if(n.roughness!==undefined)n.roughness=Math.max(.34,n.roughness);return n;};
+     o.material=Array.isArray(o.material)?o.material.map(tint):tint(o.material);
+    });
+    group.add(flower);group.position.set(item.x,.02,item.z);group.rotation.set(0,item.yaw,item.tilt);bouquet.add(group);stems.push({group,tilt:item.tilt,p:item.p});
+   }
+   const ribbon=new THREE.Mesh(new THREE.TorusGeometry(.34,.045,12,64),new THREE.MeshStandardMaterial({color:0x702238,roughness:.7}));
+   ribbon.rotation.x=Math.PI/2;ribbon.position.set(0,.62,0);bouquet.add(ribbon);
+   document.body.classList.remove('loading');
+  },undefined,e=>{console.error(e);$('error').classList.add('show');document.body.classList.remove('loading');});
+  const dustGeo=new THREE.BufferGeometry(),positions=new Float32Array(150*3);
+  for(let i=0;i<150;i++){positions[i*3]=(Math.random()-.5)*10;positions[i*3+1]=Math.random()*6;positions[i*3+2]=(Math.random()-.5)*4;}
+  dustGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));
+  const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xd9b7ac,size:.014,transparent:true,opacity:.35}));scene.add(dust);
+  let px=0,tx=0,py=0,ty=0;
+  addEventListener('pointermove',e=>{tx=(e.clientX/innerWidth-.5)*.16;ty=(e.clientY/innerHeight-.5)*.08;});
+  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);camera.position.z=innerWidth<650?12.5:10.5;});
+  const clock=new THREE.Clock();
+  function frame(){requestAnimationFrame(frame);const t=clock.getElapsedTime();px+=(tx-px)*.025;py+=(ty-py)*.025;
+   bouquet.rotation.y=Math.sin(t*.16)*.018+px;bouquet.position.y=.02+Math.sin(t*.48)*.018;bouquet.position.x=(innerWidth<650?.05:1)+px*.2;
+   stems.forEach(({group,tilt,p})=>{group.rotation.z=tilt+Math.sin(t*.62+p)*.012;group.rotation.x=Math.cos(t*.48+p)*.008+py*.1;});
+   dust.rotation.y=t*.007;renderer.render(scene,camera);}
+  frame();
+ }catch(e){console.error(e);$('error').classList.add('show');document.body.classList.remove('loading');}
+}
 </script>
 </body>
 </html>
