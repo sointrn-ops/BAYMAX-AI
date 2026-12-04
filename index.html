@@ -87,7 +87,7 @@ async function start(){
   const bouquet=new THREE.Group();scene.add(bouquet);
   const stems=[];
   let pointerX=0,pointerY=0,targetX=0,targetY=0;
-  const modelUrl='https://www.innerscene.com/api/library/lily-lirio-flower-oriental-lily-stem-d422441e/download';
+  const modelUrl='./models/lily.glb';
   function normalize(root){
    const box=new THREE.Box3().setFromObject(root);
    const center=box.getCenter(new THREE.Vector3());
