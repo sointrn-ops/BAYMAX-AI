@@ -217,8 +217,8 @@
     ctx.fillStyle = '#fefdfb';
     ctx.fillRect(0, 0, W, H);
 
-    let cDeepR = variant === 'ruby' ? 100 : 195, cDeepG = variant === 'ruby' ? 5 : 16, cDeepB = variant === 'ruby' ? 28 : 72;
-    let cBlushR = variant === 'ruby' ? 178 : 242, cBlushG = variant === 'ruby' ? 30 : 95, cBlushB = variant === 'ruby' ? 62 : 145;
+    let cDeepR = variant === 'hot_pink' ? 166 : (variant === 'ruby' ? 100 : 195), cDeepG = variant === 'hot_pink' ? 0 : (variant === 'ruby' ? 5 : 16), cDeepB = variant === 'hot_pink' ? 72 : (variant === 'ruby' ? 28 : 72);
+    let cBlushR = variant === 'hot_pink' ? 255 : (variant === 'ruby' ? 178 : 242), cBlushG = variant === 'hot_pink' ? 54 : (variant === 'ruby' ? 30 : 95), cBlushB = variant === 'hot_pink' ? 158 : (variant === 'ruby' ? 62 : 145);
     if (variant === 'soft_rose') {
       cDeepR = 212; cDeepG = 42; cDeepB = 102;
       cBlushR = 246; cBlushG = 135; cBlushB = 175;
@@ -294,6 +294,22 @@
       ctx.beginPath();
       ctx.arc(px, py, rad, 0, Math.PI * 2);
       ctx.fill();
+    }
+
+    // Soft translucent filament strokes along both tepal margins.
+    if (variant === 'hot_pink') {
+      ctx.save(); ctx.lineCap = 'round';
+      for (let side = 0; side < 2; side++) for (let h = 0; h < 520; h++) {
+        const x = prng() * W, edge = side === 0 ? 0 : H;
+        const y = edge + (side === 0 ? 1 : -1) * (2 + prng() * 18);
+        const len = 5 + prng() * 22;
+        ctx.strokeStyle = `rgba(255,195,230,${0.14 + prng()*0.30})`;
+        ctx.lineWidth = 0.45 + prng() * 0.8;
+        ctx.beginPath(); ctx.moveTo(x, y);
+        ctx.quadraticCurveTo(x + (prng()-0.5)*8, y + (side===0 ? -len*0.45 : len*0.45), x + (prng()-0.5)*12, y + (side===0 ? -len : len));
+        ctx.stroke();
+      }
+      ctx.restore();
     }
 
     const tex = new THREE.CanvasTexture(canvas);
@@ -891,13 +907,13 @@
   // 3. Oriental Lily Tepal (Petals / Sepals) Generator
   function generateLilyTepal(center, basis, azimuth, is_inner, scale, openness, color_variant, wireT0, wireT1, surfT0, surfT1, rng_seed) {
     const Nu = 84, Nv = 41;
-    const w_max = (is_inner ? 0.46 : 0.39) * scale;
-    const length = (is_inner ? 1.26 : 1.24) * scale;
+    const w_max = (is_inner ? 0.53 : 0.47) * scale;
+    const length = (is_inner ? 1.34 : 1.32) * scale;
 
     function buildTepalSurface(open_factor) {
       const theta_base = is_inner ? 0.18 : 0.30;
-      const theta_flare = (is_inner ? 0.74 : 0.88) * open_factor + 0.14;
-      const theta_recurve = (is_inner ? 1.55 : 1.72) * Math.pow(open_factor, 1.18);
+      const theta_flare = (is_inner ? 0.82 : 0.96) * open_factor + 0.16;
+      const theta_recurve = (is_inner ? 1.82 : 1.98) * Math.pow(open_factor, 1.12);
 
       const angles = [];
       for (let i = 0; i < Nu; i++) {
@@ -925,8 +941,8 @@
 
       for (let i = 0; i < Nu; i++) {
         const u = i / (Nu - 1);
-        const envelope = Math.pow(Math.max(0.0, Math.sin(Math.PI * Math.pow(u, 0.58))), 0.72);
-        const tip_round = 1.0 - 0.12 * Math.pow(u, 3);
+        const envelope = Math.pow(Math.max(0.0, Math.sin(Math.PI * Math.pow(u, 0.58))), 0.62);
+        const tip_round = 1.0 - 0.05 * Math.pow(u, 3);
         const w_profile = w_max * envelope * tip_round + 0.055 * scale * Math.pow(1.0 - u, 2.6);
 
         const out_r = Math.cos(angles[i]);
@@ -941,10 +957,11 @@
           const furrow = 0.028 * scale * Math.exp(-Math.pow(v / 0.16, 2)) * (1.0 - 0.60 * u);
           const reflex = 0.045 * scale * (v * v) * smoothstep(0.35, 0.90, u);
 
-          const ruffle_amp = (is_inner ? 0.044 : 0.028) * scale * open_factor;
-          const ruffle_env = Math.max(0.0, Math.sin(Math.PI * u)) * smoothstep(0.15, 0.88, u) * Math.pow(Math.abs(v), 2.3);
-          const phase = is_inner ? 0.85 : -0.75;
-          const ruffle = ruffle_amp * ruffle_env * Math.sin(6.0 * Math.PI * u + phase * Math.sign(v || 1.0));
+          const ruffle_amp = (is_inner ? 0.095 : 0.078) * scale * open_factor;
+          const ruffle_env = Math.max(0.0, Math.sin(Math.PI * u)) * smoothstep(0.08, 0.72, u) * Math.pow(Math.abs(v), 1.65);
+          const phase = is_inner ? 1.05 : -0.82;
+          const edge_wave = Math.sin(10.0 * Math.PI * u + phase) * Math.pow(Math.abs(v), 3.2) * 0.026 * scale;
+          const ruffle = ruffle_amp * ruffle_env * Math.sin(7.0 * Math.PI * u + phase * Math.sign(v || 1.0)) + edge_wave;
           const disp_out = furrow + reflex + ruffle;
 
           const phi_local = (w_profile * v) / wrap_r;
@@ -1326,7 +1343,7 @@
         dir: [0.22, 0.50, 0.84],
         scale: 0.90,
         openness: 1.00,
-        variant: 'ivory_white',
+        variant: 'hot_pink',
         rot_offset: 0.22,
         wire_t0: 1.0, wire_t1: 3.5,
         surf_t0: 1.8, surf_t1: 5.2,
@@ -1338,7 +1355,7 @@
         dir: [-0.24, 0.58, 0.78],
         scale: 0.84,
         openness: 0.95,
-        variant: 'ruby',
+        variant: 'hot_pink',
         rot_offset: 0.75,
         wire_t0: 1.2, wire_t1: 3.8,
         surf_t0: 2.0, surf_t1: 5.5,
@@ -1350,7 +1367,7 @@
         dir: [-0.30, 0.46, 0.83],
         scale: 0.76,
         openness: 0.82,
-        variant: 'ivory_white',
+        variant: 'hot_pink',
         rot_offset: -0.32,
         wire_t0: 1.4, wire_t1: 4.0,
         surf_t0: 2.2, surf_t1: 5.8,
