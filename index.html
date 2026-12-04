@@ -1,22 +1,117 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#050405">
-<title>Lily Noir</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<title></title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050405}
-iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#050405}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000}
+body{touch-action:none}
+canvas{display:block;width:100%;height:100%;outline:none}
 </style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
 </head>
 <body>
-<iframe
-  src="https://shubh-source.github.io/lily-animation/"
-  title="3D Oriental Lily"
-  allow="fullscreen; autoplay"
-  referrerpolicy="strict-origin-when-cross-origin">
-</iframe>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x000000);
+
+const camera = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(0, 0.1, 8.5);
+
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffeaf0, 0x171017, 1.55));
+
+const key = new THREE.DirectionalLight(0xffe6ed, 3.2);
+key.position.set(4, 6, 5);
+scene.add(key);
+
+const fill = new THREE.DirectionalLight(0xffffff, 1.65);
+fill.position.set(-5, 1, 3);
+scene.add(fill);
+
+const rim = new THREE.PointLight(0xb52e54, 2.4, 18);
+rim.position.set(0, 2.5, -3);
+scene.add(rim);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.045;
+controls.enablePan = false;
+controls.minDistance = 4;
+controls.maxDistance = 12;
+controls.minPolarAngle = 0.25;
+controls.maxPolarAngle = Math.PI - 0.25;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.55;
+controls.target.set(0, 0, 0);
+
+const loader = new GLTFLoader();
+loader.load('./models/lily.glb', (gltf) => {
+  const flower = gltf.scene;
+  flower.updateMatrixWorld(true);
+
+  const bounds = new THREE.Box3().setFromObject(flower);
+  const size = bounds.getSize(new THREE.Vector3());
+  const center = bounds.getCenter(new THREE.Vector3());
+  const maxDim = Math.max(size.x, size.y, size.z) || 1;
+
+  flower.position.sub(center);
+  flower.scale.setScalar(4.7 / maxDim);
+  flower.position.y -= (bounds.min.y - center.y) * (4.7 / maxDim);
+
+  flower.traverse((node) => {
+    if (!node.isMesh) return;
+    node.castShadow = true;
+    node.receiveShadow = true;
+    if (node.material) {
+      node.material.side = THREE.DoubleSide;
+      if ('roughness' in node.material) node.material.roughness = Math.min(node.material.roughness ?? 0.65, 0.72);
+      if ('metalness' in node.material) node.material.metalness = Math.min(node.material.metalness ?? 0, 0.12);
+      node.material.needsUpdate = true;
+    }
+  });
+
+  scene.add(flower);
+  controls.target.set(0, 0.1, 0);
+  camera.position.set(0, 0.15, innerWidth < 700 ? 8.8 : 7.8);
+  controls.update();
+}, undefined, (error) => {
+  console.error('Unable to load the lily model:', error);
+});
+
+function resize() {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+}
+addEventListener('resize', resize);
+
+renderer.setAnimationLoop(() => {
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>
 </body>
 </html>
