@@ -134,6 +134,45 @@ async function main(){
      obj.material=Array.isArray(obj.material)?obj.material.map(tint):tint(obj.material);
     });
    });
+   // A proper florist wrap gathers the stems into one bouquet.
+   const wrap=new THREE.Group();
+   const paper=new THREE.Mesh(
+    new THREE.CylinderGeometry(.91,.23,1.82,64,1,true),
+    new THREE.MeshStandardMaterial({color:0xe9dfd4,roughness:.92,side:THREE.DoubleSide})
+   );
+   paper.position.y=.79;
+   paper.rotation.y=.08;
+   wrap.add(paper);
+
+   // A second, slightly offset paper layer gives the wrap folded edges.
+   const innerPaper=new THREE.Mesh(
+    new THREE.CylinderGeometry(.84,.205,1.72,64,1,true),
+    new THREE.MeshStandardMaterial({color:0xb9a7a0,roughness:1,side:THREE.DoubleSide})
+   );
+   innerPaper.position.set(0,.82,-.045);
+   innerPaper.rotation.y=.16;
+   wrap.add(innerPaper);
+
+   // Satin band and a small bow around the gathered stems.
+   const ribbonMat=new THREE.MeshStandardMaterial({color:0x7d1835,metalness:.18,roughness:.38});
+   const band=new THREE.Mesh(new THREE.TorusGeometry(.285,.045,12,64),ribbonMat);
+   band.position.set(0,.24,.015);
+   band.rotation.x=Math.PI/2;
+   wrap.add(band);
+   const leftLoop=new THREE.Mesh(new THREE.TorusGeometry(.145,.035,10,40),ribbonMat);
+   leftLoop.position.set(-.15,.39,.29);
+   leftLoop.scale.set(1.25,.72,1);
+   leftLoop.rotation.z=-.42;
+   wrap.add(leftLoop);
+   const rightLoop=leftLoop.clone();
+   rightLoop.position.x=.15;
+   rightLoop.rotation.z=.42;
+   wrap.add(rightLoop);
+   const knot=new THREE.Mesh(new THREE.SphereGeometry(.075,20,16),ribbonMat);
+   knot.position.set(0,.39,.34);
+   knot.scale.set(1,.8,.65);
+   wrap.add(knot);
+   bouquet.add(wrap);
    status.textContent='';
   },undefined,error=>{
    console.error(error);status.textContent='';fallback.style.display='grid';
