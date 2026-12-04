@@ -3,163 +3,126 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#030303">
-<title>White Lily Dream — Lily Noir</title>
-<meta name="description" content="An interactive study of white oriental lilies, light and motion.">
+<meta name="theme-color" content="#050505">
+<title>LILY — NOIR | White Lily</title>
+<meta name="description" content="A quiet, interactive botanical portrait of the white oriental lily.">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap');
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030303;color:#f4f0e9}
-body{font-family:'DM Sans',sans-serif}canvas{display:block;position:fixed;inset:0;z-index:0}
-.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,#000 100%)}
-header{position:fixed;z-index:2;top:0;left:0;right:0;padding:34px 5vw;display:flex;justify-content:space-between;align-items:flex-start}
-.brand{font:600 12px 'DM Sans';letter-spacing:.28em;color:#e8e1d7}.edition{font-size:9px;letter-spacing:.22em;color:#8f877e;text-align:right}
-.copy{position:fixed;z-index:2;left:8vw;bottom:10vh;max-width:460px;pointer-events:none}
-.kicker{font-size:9px;letter-spacing:.32em;color:#a98d7e;text-transform:uppercase}
-h1{font:500 clamp(42px,7vw,86px)/.98 'Playfair Display',serif;letter-spacing:-.045em;margin:18px 0 15px}
-p{font-size:12px;line-height:1.9;color:#aaa39b;max-width:310px;margin:0}
-.status{position:fixed;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vw,430px);font-size:10px;letter-spacing:.2em;color:#d8c8b8;text-align:center;transition:opacity .8s;line-height:1.8}
-.status small{display:block;margin-top:12px;color:#8c837a;font-size:9px;letter-spacing:.1em;line-height:1.8}
-.status.hidden{opacity:0;pointer-events:none}
-.status.error{padding:22px 24px;border:1px solid #55443a;background:rgba(8,7,7,.9);letter-spacing:.12em}
-.status.error small{color:#c1aaa0}
-.retry{display:none;margin:18px auto 0;padding:10px 18px;border:1px solid #806b5d;background:transparent;color:#eee5dc;font:10px 'DM Sans';letter-spacing:.16em;cursor:pointer}.status.error .retry{display:inline-block}.retry:hover{background:#211915}
-footer{position:fixed;z-index:2;right:5vw;bottom:5vh;font-size:9px;letter-spacing:.2em;color:#77716a}
-@media(max-width:600px){header{padding:24px}.copy{left:7vw;bottom:12vh}footer{right:7vw;bottom:4vh}}
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Italiana&display=swap');
+:root{color-scheme:dark;--paper:#eeeae4;--muted:#8d8982;--line:rgba(238,234,228,.17);--wine:#a56f69}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050505;color:var(--paper)}
+body{font-family:'DM Sans',sans-serif}
+canvas{position:fixed;inset:0;display:block;z-index:0}
+.ambient{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 42% 56% at 50% 43%,rgba(108,91,79,.16),transparent 75%),linear-gradient(180deg,rgba(0,0,0,.24),transparent 24%,transparent 68%,rgba(0,0,0,.68))}
+.grain{position:fixed;inset:-50%;z-index:2;pointer-events:none;opacity:.055;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");transform:rotate(8deg)}
+header{position:fixed;z-index:3;top:0;left:0;right:0;padding:34px 4.5vw;display:flex;justify-content:space-between;align-items:center}
+.wordmark{font-size:11px;font-weight:600;letter-spacing:.34em}
+.wordmark span{color:var(--wine)}
+.edition{font-size:8px;line-height:1.9;letter-spacing:.2em;color:var(--muted);text-align:right}
+.side-note{position:fixed;z-index:3;left:4.5vw;top:48%;writing-mode:vertical-rl;transform:rotate(180deg);font-size:8px;letter-spacing:.28em;color:#77716c}
+.hero{position:fixed;z-index:3;left:9vw;bottom:10vh;pointer-events:none}
+.eyebrow{display:flex;align-items:center;gap:12px;color:#b48b7e;font-size:8px;letter-spacing:.28em;text-transform:uppercase}
+.eyebrow:before{content:"";width:28px;height:1px;background:var(--wine)}
+h1{font-family:'Italiana',serif;font-size:clamp(54px,8.2vw,112px);font-weight:400;line-height:.83;letter-spacing:-.045em;margin:19px 0 17px}
+h1 em{font-style:normal;color:#b8aaa0}
+.description{font-size:10px;line-height:1.9;letter-spacing:.055em;color:#a49d95;max-width:250px}
+.bottom-line{position:fixed;z-index:3;left:4.5vw;right:4.5vw;bottom:31px;border-top:1px solid var(--line);padding-top:13px;display:flex;justify-content:space-between;align-items:center;color:#77716c;font-size:7px;letter-spacing:.22em;text-transform:uppercase}
+.bottom-line .hint{color:#aaa29a}
+.loader{position:fixed;z-index:4;left:50%;bottom:34px;transform:translateX(-50%);font-size:8px;letter-spacing:.2em;color:#b8aaa0;transition:opacity .7s;white-space:nowrap}
+.loader:before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--wine);margin:0 10px 1px 0;animation:pulse 1.4s infinite}
+.loader.off{opacity:0;pointer-events:none}
+.error{position:fixed;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86vw,340px);padding:22px;border:1px solid var(--line);background:rgba(5,5,5,.9);text-align:center;font-size:9px;line-height:1.8;letter-spacing:.1em;color:#c5bdb4;display:none}
+.error.show{display:block}
+.error button{margin-top:14px;background:none;border:1px solid #75635b;color:var(--paper);padding:9px 16px;font:inherit;letter-spacing:.16em;cursor:pointer}
+@keyframes pulse{50%{opacity:.25;transform:scale(.7)}}
+@media(max-width:650px){
+ header{padding:24px 23px}.side-note{display:none}
+ .hero{left:8vw;bottom:12vh}h1{font-size:clamp(55px,15vw,86px)}
+ .description{max-width:220px;font-size:9px}
+ .bottom-line{left:23px;right:23px;bottom:20px}.bottom-line .hint{display:none}
+ .loader{bottom:57px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
 </script>
 </head>
 <body>
-<div class="vignette"></div>
-<header><div class="brand">LILY — NOIR</div><div class="edition">A STUDY IN LIGHT<br>AND MOTION · 001</div></header>
-<div class="copy"><div class="kicker">Botanical · Digital sculpture</div><h1>White Lily<br>Dream.</h1><p>A quiet composition of white lilies, suspended in darkness. Move your pointer to explore the light.</p></div>
-<div class="status" id="status">PREPARING THE FLOWERS<small id="detail">Connecting to the 3D engine…</small><button class="retry" id="retry" type="button" onclick="location.reload()">TRY AGAIN</button></div>
-<footer>AN INTERACTIVE FLORAL STUDY</footer>
+<div class="ambient"></div><div class="grain"></div>
+<header><div class="wordmark">LILY <span>—</span> NOIR</div><div class="edition">BOTANICAL STUDY<br>VOL. 01 &nbsp; / &nbsp; 2026</div></header>
+<div class="side-note">A PORTRAIT OF STILLNESS</div>
+<main class="hero"><div class="eyebrow">The oriental lily</div><h1>White<br><em>silence.</em></h1><div class="description">An intimate study of form, light and the quiet elegance of a flower.</div></main>
+<div class="bottom-line"><span>FLORAL OBJECT Nº 001</span><span class="hint">MOVE TO EXPLORE &nbsp; · &nbsp; DRAG ON TOUCH</span><span>LILY — NOIR</span></div>
+<div class="loader" id="loader">ARRANGING THE FLOWERS</div>
+<div class="error" id="error">THE FLOWER MODEL COULD NOT BE LOADED.<br>Check your connection and try again.<br><button onclick="location.reload()">TRY AGAIN</button></div>
 <script type="module">
-const status=document.querySelector('#status');
-const detail=document.querySelector('#detail');
-function showError(title,message){
- status.classList.remove('hidden');status.classList.add('error');
- status.childNodes[0].textContent=title;
- detail.textContent=message;
-}
-async function start(){
+const loading=document.getElementById('loader');
+const errorBox=document.getElementById('error');
+const fail=()=>{loading.classList.add('off');errorBox.classList.add('show')};
+async function init(){
  try{
-  detail.textContent='Loading the 3D engine…';
-  let engineTimer;
-  const engineModules=Promise.all([
-   import('three'),
-   import('three/addons/loaders/GLTFLoader.js'),
-   import('three/addons/postprocessing/EffectComposer.js'),
-   import('three/addons/postprocessing/RenderPass.js'),
-   import('three/addons/postprocessing/UnrealBloomPass.js')
-  ]);
-  const engineTimeout=new Promise((_,reject)=>{
-   engineTimer=setTimeout(()=>reject(new Error('The 3D engine CDN did not respond within 18 seconds.')),18000);
-  });
-  const [THREE,loaderModule,composerModule,renderModule,bloomModule]=await Promise.race([engineModules,engineTimeout]);
-  clearTimeout(engineTimer);
-  const {GLTFLoader}=loaderModule;
-  const {EffectComposer}=composerModule;
-  const {RenderPass}=renderModule;
-  const {UnrealBloomPass}=bloomModule;
-  if(!('WebGLRenderingContext' in window)) throw new Error('WebGL is not available in this browser.');
-  const scene=new THREE.Scene();
-  scene.background=new THREE.Color(0x030303);
-  scene.fog=new THREE.FogExp2(0x030303,.035);
-  const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,100);
-  camera.position.set(0,2.1,10.8);
-  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-  renderer.setSize(innerWidth,innerHeight);
-  renderer.outputColorSpace=THREE.SRGBColorSpace;
-  renderer.toneMapping=THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=1.15;
+  const [THREE,{GLTFLoader}]=await Promise.all([import('three'),import('three/addons/loaders/GLTFLoader.js')]);
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0x050505);
+  const camera=new THREE.PerspectiveCamera(32,innerWidth/innerHeight,.1,80);
+  camera.position.set(0,1.35,8.7);camera.lookAt(0,0,0);
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);
+  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;
   document.body.appendChild(renderer.domElement);
-  scene.add(new THREE.AmbientLight(0xffffff,.75));
-  const key=new THREE.DirectionalLight(0xffeadb,3.2);key.position.set(-4,7,5);scene.add(key);
-  const rim=new THREE.DirectionalLight(0xd9e6ff,2.5);rim.position.set(5,3,-5);scene.add(rim);
-  const fill=new THREE.PointLight(0xffffff,16,18);fill.position.set(0,2,4);scene.add(fill);
-  const composer=new EffectComposer(renderer);
-  composer.addPass(new RenderPass(scene,camera));
-  composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.55,.65,.82));
+  scene.add(new THREE.HemisphereLight(0xece7df,0x211b19,2.1));
+  const key=new THREE.DirectionalLight(0xffe9d8,3.8);key.position.set(-3,6,5);scene.add(key);
+  const rim=new THREE.DirectionalLight(0xdce5ff,3.2);rim.position.set(4,3,-4);scene.add(rim);
+  const soft=new THREE.PointLight(0xfff4e8,18,14);soft.position.set(0,1.8,3);scene.add(soft);
   const bouquet=new THREE.Group();scene.add(bouquet);
-  const stems=[];
-  let pointerX=0,pointerY=0,targetX=0,targetY=0;
-  const modelUrls=[
-   new URL('./models/lily.glb?v=91224ad',document.baseURI).href,
-   'https://raw.githubusercontent.com/sointrn-ops/Lily-Noir/main/models/lily.glb',
-   'https://cdn.jsdelivr.net/gh/sointrn-ops/Lily-Noir@main/models/lily.glb'
-  ];
-  function normalize(root){
-   const box=new THREE.Box3().setFromObject(root);
-   const center=box.getCenter(new THREE.Vector3());
-   root.position.sub(center);
-   root.rotation.x=-Math.PI/2;
-   const rotatedBox=new THREE.Box3().setFromObject(root);
-   const size=rotatedBox.getSize(new THREE.Vector3());
-   const scale=3.5/Math.max(size.x,size.y,size.z);
-   root.scale.setScalar(scale);
-   root.position.y=-.2;
-  }
   const loader=new GLTFLoader();
-  let finished=false,attemptTimer;
-  function showModelError(index,lastError){
-   if(index>=modelUrls.length){
-    finished=true;
-    showError('FLOWERS UNAVAILABLE','The 3D engine started, but all 3 model addresses failed. Reload the page or try another network. Details: '+String(lastError?.message||lastError||'model request failed').slice(0,100));
-    console.error('All lily model URLs failed',lastError);
-    return;
-   }
-   const url=modelUrls[index];
-   detail.textContent='Loading flower model · source '+(index+1)+' of '+modelUrls.length+'…';
-   clearTimeout(attemptTimer);
-   attemptTimer=setTimeout(()=>showModelError(index+1,new Error('Request timed out: '+url)),14000);
-   loader.load(url,gltf=>{
-    if(finished)return;
-    finished=true;clearTimeout(attemptTimer);
-    const original=gltf.scene;normalize(original);
-    const placements=[[-1.75,-.08,-.2,.88],[-1.2,.02,.55,.95],[-.65,.05,-.35,1.02],[-.1,.12,.4,1.05],[.55,.08,-.4,1.02],[1.15,0,.45,.96],[1.7,-.1,-.2,.88],[-.95,-.2,1,.78],[.95,-.2,1,.8]];
-    placements.forEach(([x,y,z,s],i)=>{
-     const stem=new THREE.Group(),flower=original.clone(true);
-     flower.scale.multiplyScalar(s);stem.add(flower);
-     stem.position.set(x,y,z);stem.rotation.z=(i-4)*.025;
-     bouquet.add(stem);stems.push({stem,phase:i*.7,amp:.018+(i%3)*.008});
-    });
-    bouquet.position.y=-.15;status.classList.add('hidden');
-   },progress=>{
-    if(progress.total)detail.textContent='Loading flower model · '+Math.round(progress.loaded/progress.total*100)+'%';
-   },error=>{
-    clearTimeout(attemptTimer);
-    console.warn('Lily source failed:',url,error);
-    showModelError(index+1,error);
+  const url=new URL('./models/lily.glb',document.baseURI).href;
+  loader.load(url,gltf=>{
+   const source=gltf.scene;
+   source.updateMatrixWorld(true);
+   const bounds=new THREE.Box3().setFromObject(source);
+   const center=bounds.getCenter(new THREE.Vector3());
+   source.position.sub(center);
+   source.rotation.x=-Math.PI/2;
+   source.updateMatrixWorld(true);
+   const rotated=new THREE.Box3().setFromObject(source);
+   const dimensions=rotated.getSize(new THREE.Vector3());
+   const scale=4.75/Math.max(dimensions.x,dimensions.y,dimensions.z);
+   source.scale.setScalar(scale);
+   const arrangement=[
+    [-1.12,-.12,-.22,.91,-.12],[-.57,.05,.22,1.02,-.05],
+    [0,.14,-.25,1.08,0],[.62,.02,.22,1.0,.07],[1.13,-.13,-.18,.9,.13]
+   ];
+   arrangement.forEach(([x,y,z,s,turn],i)=>{
+    const stem=new THREE.Group();const flower=source.clone(true);
+    flower.scale.multiplyScalar(s);stem.add(flower);
+    stem.position.set(x,y,z);stem.rotation.z=turn;
+    bouquet.add(stem);
    });
-  }
-  showModelError(0,new Error('Starting model download'));
-  const dustCount=260,positions=new Float32Array(dustCount*3);
-  for(let i=0;i<dustCount;i++){positions[i*3]=(Math.random()-.5)*12;positions[i*3+1]=(Math.random()-.5)*8;positions[i*3+2]=(Math.random()-.5)*7;}
-  const dustGeo=new THREE.BufferGeometry();dustGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));
-  const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xc9b9a5,size:.018,transparent:true,opacity:.5}));scene.add(dust);
-  addEventListener('pointermove',e=>{targetX=(e.clientX/innerWidth-.5)*.55;targetY=(e.clientY/innerHeight-.5)*.25;});
-  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);});
+   bouquet.position.set(0,.15,0);loading.classList.add('off');
+  },undefined,err=>{console.error('Lily model:',err);fail()});
+  const dustGeometry=new THREE.BufferGeometry(),dustPositions=new Float32Array(170*3);
+  for(let i=0;i<170;i++){dustPositions[i*3]=(Math.random()-.5)*11;dustPositions[i*3+1]=(Math.random()-.5)*7;dustPositions[i*3+2]=(Math.random()-.5)*5}
+  dustGeometry.setAttribute('position',new THREE.BufferAttribute(dustPositions,3));
+  const dust=new THREE.Points(dustGeometry,new THREE.PointsMaterial({color:0xc9b6a4,size:.014,transparent:true,opacity:.38}));
+  scene.add(dust);
+  let px=0,py=0,tx=0,ty=0;
+  addEventListener('pointermove',e=>{tx=(e.clientX/innerWidth-.5)*.28;ty=(e.clientY/innerHeight-.5)*.16});
+  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
   const clock=new THREE.Clock();
-  function animate(){
-   requestAnimationFrame(animate);const t=clock.getElapsedTime();
-   pointerX+=(targetX-pointerX)*.025;pointerY+=(targetY-pointerY)*.025;
-   bouquet.rotation.y=Math.sin(t*.22)*.035+pointerX*.18;
-   bouquet.rotation.x=pointerY*.12;
-   bouquet.position.y=-.15+Math.sin(t*.55)*.045;
-   stems.forEach(({stem,phase,amp})=>{stem.rotation.z=Math.sin(t*.48+phase)*amp;stem.rotation.x=Math.cos(t*.37+phase)*amp*.45;});
-   dust.rotation.y=t*.012;composer.render();
+  function frame(){
+   requestAnimationFrame(frame);const t=clock.getElapsedTime();
+   px+=(tx-px)*.025;py+=(ty-py)*.025;
+   bouquet.rotation.y=Math.sin(t*.2)*.025+px;
+   bouquet.rotation.x=py;
+   bouquet.position.y=.15+Math.sin(t*.48)*.025;
+   dust.rotation.y=t*.009;
+   renderer.render(scene,camera);
   }
-  animate();
- }catch(error){
-  console.error('Scene initialization failed:',error);
-  showError('3D ENGINE COULD NOT START','The browser could not load Three.js or create a WebGL scene. Check the internet connection, then reload the page.');
- }
+  frame();
+ }catch(e){console.error(e);fail()}
 }
-start();
+init();
 </script>
 </body>
 </html>
