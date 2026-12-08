@@ -3,61 +3,55 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#090d14">
-  <meta name="description" content="BAYMAX AI — دستیار هوشمند شخصی، آرام و همیشه در دسترس.">
-  <title>BAYMAX AI — دستیار هوشمند تو</title>
+  <meta name="theme-color" content="#f3f5f4">
+  <meta name="description" content="BAYMAX — دستیار شخصی سه‌بعدی و صوتی">
+  <title>BAYMAX — دستیار شخصی</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <header class="topbar">
-    <a class="brand" href="./" aria-label="BAYMAX AI">
-      <span class="brand-mark"><span></span><span></span></span>
-      <span><strong>BAYMAX</strong><small>PERSONAL AI</small></span>
-    </a>
+    <a class="brand" href="./" aria-label="BAYMAX"><span class="brand-symbol">B</span><span><strong>BAYMAX</strong><small>YOUR PERSONAL COMPANION</small></span></a>
     <div class="top-actions">
-      <span class="status"><i></i> آماده به کار</span>
-      <button class="icon-btn" id="soundToggle" title="فعال یا غیرفعال کردن صدا" aria-label="فعال یا غیرفعال کردن صدا"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
-      <button class="icon-btn" id="clearChat" title="گفت‌وگوی جدید" aria-label="گفت‌وگوی جدید"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+      <span class="status"><i></i><span id="connectionLabel">آماده‌ام</span></span>
+      <button class="icon-btn" id="soundToggle" title="روشن یا خاموش کردن صدا" aria-label="صدا"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+      <button class="icon-btn" id="clearChat" title="گفت‌وگوی تازه" aria-label="گفت‌وگوی تازه"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
     </div>
   </header>
 
-  <main class="stage">
-    <section class="hero" aria-label="دستیار BAYMAX">
-      <div class="orb-wrap">
-        <div class="orb-halo"></div>
-        <canvas id="baymaxCanvas" aria-label="مدل سه‌بعدی دستیار BAYMAX"></canvas>
-        <div class="orb-caption"><span class="pulse-dot"></span><span id="orbState">در انتظار فرمان تو</span></div>
+  <main class="experience">
+    <div class="scene-glow"></div>
+    <section class="character-stage" aria-label="بی‌مکس سه‌بعدی">
+      <div class="character-aura"></div>
+      <canvas id="baymaxCanvas" aria-label="شخصیت سه‌بعدی بی‌مکس"></canvas>
+      <div class="hello">
+        <span class="eyebrow">PERSONAL HEALTHCARE COMPANION</span>
+        <h1>سلام، من <b>بی‌مکس</b> هستم.</h1>
+        <p>من اینجام تا بهت کمک کنم. می‌تونی با من صحبت کنی.</p>
       </div>
-      <div class="intro">
-        <p class="eyebrow">YOUR PERSONAL AI COMPANION</p>
-        <h1>سلام، من <span>بی‌مکس</span> هستم.</h1>
-        <p class="subline">برای فکر کردن، یاد گرفتن و انجام دادن کارها کنارتم.</p>
-      </div>
+      <div class="state-pill"><i class="state-light"></i><span id="orbState">منتظر صدای تو هستم</span></div>
     </section>
 
-    <section class="chat-panel" aria-label="گفت‌وگو با بی‌مکس">
-      <div class="chat-heading"><div><span class="heading-dot"></span><strong>گفت‌وگو با BAYMAX</strong></div><span class="secure-label">ارتباط امن</span></div>
+    <section class="conversation" aria-label="مکالمه">
       <div class="messages" id="messages" aria-live="polite">
-        <article class="message assistant"><div class="avatar-mini">B</div><div class="bubble"><p>سلام! من بی‌مکسم. چه کاری از دستم برمیاد؟</p><time>همین الان</time></div></article>
+        <article class="message assistant"><div class="bubble"><p>سلام! آماده‌ام. برای شروع، دکمهٔ میکروفون رو لمس کن.</p><time>همین الان</time></div></article>
       </div>
-      <div class="suggestions" id="suggestions">
-        <button type="button" class="suggestion">برنامه‌نویسی رو بهم یاد بده</button>
-        <button type="button" class="suggestion">امروز چه کاری انجام بدم؟</button>
-        <button type="button" class="suggestion">یک ایده خلاقانه دارم</button>
+      <div class="voice-controls">
+        <button class="mic-main" id="micButton" type="button" aria-label="شروع مکالمه صوتی" title="صحبت با بی‌مکس">
+          <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg>
+        </button>
+        <div class="voice-copy"><strong id="voiceTitle">برای صحبت با من، لمس کن</strong><span id="voiceStatus">مکالمهٔ صوتی فارسی</span></div>
+        <span class="voice-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
       </div>
       <form class="composer" id="chatForm">
-        <button class="tool-btn mic-btn" id="micButton" type="button" title="صحبت کن" aria-label="صحبت کن"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button>
-        <textarea id="messageInput" rows="1" maxlength="4000" placeholder="پیامت رو برای بی‌مکس بنویس..." aria-label="متن پیام"></textarea>
-        <button class="send-btn" id="sendButton" type="submit" aria-label="ارسال پیام"><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button>
+        <textarea id="messageInput" rows="1" maxlength="4000" placeholder="یا اینجا برای بی‌مکس بنویس..." aria-label="متن پیام"></textarea>
+        <button class="send-btn" id="sendButton" type="submit" aria-label="ارسال"><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button>
       </form>
-      <div class="composer-foot"><span id="voiceStatus">برای صحبت، دکمه میکروفون را بزن</span><span>Enter برای ارسال · Shift + Enter برای خط جدید</span></div>
     </section>
   </main>
-  <footer class="footer"><span>BAYMAX AI <b>·</b> ساخته‌شده برای کمک، نه جایگزینی فکر تو</span><span id="connectionLabel">نسخه آزمایشی</span></footer>
+  <footer class="footer"><span>BAYMAX <b>·</b> همیشه آمادهٔ کمک</span><span>نسخهٔ آزمایشی</span></footer>
   <script src="./three.min.js"></script>
   <script src="./orb.js"></script>
   <script src="./app.js"></script>
