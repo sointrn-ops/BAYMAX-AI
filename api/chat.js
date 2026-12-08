@@ -60,7 +60,8 @@ export default async function handler(req, res) {
         return res.status(502).json({ error: "احراز هویت درگاه هوش مصنوعی انجام نشد. تنظیمات اتصال Vercel را بررسی کن." });
       }
       if (response.status === 402 || response.status === 403) {
-        return res.status(502).json({ error: "درگاه هوش مصنوعی اجازه این درخواست را نداد یا اعتبار لازم در دسترس نیست." });
+        const gatewayCode = typeof data.error?.code === "string" ? data.error.code : (typeof data.error?.type === "string" ? data.error.type : "unknown");
+        return res.status(502).json({ error: "درگاه هوش مصنوعی درخواست را رد کرد.", gatewayStatus: response.status, gatewayCode });
       }
       return res.status(502).json({ error: "مدل هوش مصنوعی فعلاً پاسخ‌گو نیست. کمی بعد دوباره تلاش کن." });
     }
