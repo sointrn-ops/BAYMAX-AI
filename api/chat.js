@@ -35,7 +35,7 @@ export default async function handler(req, res) {
       messages.push({ role: "user", content: message.trim() });
     }
 
-    const model = process.env.AI_GATEWAY_MODEL || "nvidia/nemotron-3.5-lightning-free";
+    const model = process.env.AI_GATEWAY_MODEL || "poolside/laguna-s-2.1-free";
     const response = await fetch("https://ai-gateway.vercel.sh/v1/chat/completions", {
       method: "POST",
       headers: {
