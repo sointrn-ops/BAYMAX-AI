@@ -2,7 +2,10 @@ export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
 
-  const token = process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN;
+  // Vercel injects the short-lived OIDC token into this request header.
+  // VERCEL_OIDC_TOKEN is mainly for local development after `vercel env pull`.
+  const oidcHeader = req.headers["x-vercel-oidc-token"];
+  const token = process.env.AI_GATEWAY_API_KEY || (Array.isArray(oidcHeader) ? oidcHeader[0] : oidcHeader) || process.env.VERCEL_OIDC_TOKEN;
   if (!token) {
     return res.status(503).json({
       error: "اتصال امن به درگاه هوش مصنوعی Vercel هنوز در سرور فعال نشده است."
