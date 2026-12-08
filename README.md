@@ -1,23 +1,28 @@
-# Lily-Noir — White Lily Dream
+# BAYMAX AI
 
-An interactive Three.js scene featuring a bouquet of white oriental lilies on a dark background.
+A Persian-first personal AI assistant with a full-screen animated 3D companion, text chat, browser speech input, and spoken replies.
 
-## Live site
-https://sointrn-ops.github.io/Lily-Noir/
+## Features
+- Responsive interface for desktop and mobile
+- Animated 3D companion rendered with the bundled Three.js build
+- Persian chat UI and conversation history stored in the browser
+- Speech input through the browser Web Speech API where supported
+- Spoken answers through SpeechSynthesis where a Persian voice is installed
+- Server-side Gemini API integration; the provider key is never sent to the browser
 
 ## Run locally
-1. Open this repository in VS Code.
-2. Start `index.html` with the Live Server extension.
-3. Keep an internet connection active because Three.js and the flower model are loaded from external hosts.
+This project uses Vercel Functions. Install the Vercel CLI and run:
 
-## 3D flower model
-The page loads the CC0 oriental lily GLB from Innerscene at runtime:
-https://www.innerscene.com/tools/library/3d-parts/lily-lirio-flower-oriental-lily-stem-d422441e
+```bash
+vercel dev
+```
 
-The model is downloaded from:
-https://www.innerscene.com/api/library/lily-lirio-flower-oriental-lily-stem-d422441e/download
+Set the environment variable `GEMINI_API_KEY` in the Vercel project settings or local Vercel environment. Optionally set `GEMINI_MODEL` (defaults to `gemini-2.5-flash`).
 
-If the model host is unavailable or blocks the request, the page displays a clear error instead of remaining on the loading message. Three.js modules are loaded from jsDelivr.
+## Deploy
+Import `sointrn-ops/BAYMAX-AI` into Vercel. The root directory is the repository root; no build command is required. Add `GEMINI_API_KEY` under Project Settings → Environment Variables, then redeploy.
 
-## Motion
-The bouquet and individual stems sway gently; pointer movement subtly changes the view. The source GLB is static, so individual petals do not open and close.
+**Important:** GitHub Pages can host the static interface, but it cannot run `/api/chat`. Use Vercel (or another serverless host configured for the API route) for working AI conversations. Do not put provider keys in `index.html`, `app.js`, or any public file.
+
+## Voice notes
+Voice input depends on browser support and microphone permission. Voice output depends on the operating system/browser having a Persian speech voice available. Chrome and Edge generally provide the broadest Web Speech API support, but exact voice availability varies by device.
