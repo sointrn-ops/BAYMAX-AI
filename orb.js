@@ -3,31 +3,55 @@
   if(!canvas||!window.THREE)return;
   try{
     const scene=new THREE.Scene();
-    const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,0,8);
-    const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setClearColor(0x000000,0);
+    const camera=new THREE.PerspectiveCamera(32,1,.1,100);camera.position.set(0,.15,9.2);
+    const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    renderer.setClearColor(0x000000,0);
     if('outputColorSpace'in renderer)renderer.outputColorSpace=THREE.SRGBColorSpace;
-    const group=new THREE.Group();scene.add(group);
-    scene.add(new THREE.AmbientLight(0xb9e8f4,1.25));
-    const key=new THREE.PointLight(0xffffff,3.2,30);key.position.set(-3,4,6);scene.add(key);
-    const rim=new THREE.PointLight(0x48bfd5,2.4,25);rim.position.set(3,-2,-3);scene.add(rim);
-    const white=new THREE.MeshPhysicalMaterial({color:0xf3f8fa,roughness:.27,metalness:.02,clearcoat:.65,clearcoatRoughness:.2});
-    const body=new THREE.Mesh(new THREE.SphereGeometry(1.08,64,48),white);body.scale.set(.86,1.12,.68);body.position.y=-.55;group.add(body);
-    const head=new THREE.Mesh(new THREE.SphereGeometry(.83,64,48),white);head.scale.set(1.08,.82,.78);head.position.y=.78;group.add(head);
-    const dark=new THREE.MeshStandardMaterial({color:0x101820,roughness:.3});
-    const eyeGeo=new THREE.SphereGeometry(.052,20,16);
-    const eyeL=new THREE.Mesh(eyeGeo,dark);eyeL.position.set(-.31,.82,.62);group.add(eyeL);
-    const eyeR=eyeL.clone();eyeR.position.x=.31;group.add(eyeR);
-    const wire=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,.63,10),dark);wire.rotation.z=Math.PI/2;wire.position.set(0,.82,.625);group.add(wire);
-    const ringMat=new THREE.MeshBasicMaterial({color:0x70d7e8,transparent:true,opacity:.23,side:THREE.DoubleSide});
-    const ring=new THREE.Mesh(new THREE.TorusGeometry(1.65,.008,8,120),ringMat);ring.rotation.x=1.18;ring.position.y=-.45;group.add(ring);
-    const ring2=new THREE.Mesh(new THREE.TorusGeometry(1.83,.006,8,120),ringMat.clone());ring2.material.opacity=.12;ring2.rotation.x=1.4;ring2.rotation.y=.35;ring2.position.y=-.45;group.add(ring2);
-    const stars=new THREE.Group();scene.add(stars);
-    for(let i=0;i<80;i++){const dot=new THREE.Mesh(new THREE.SphereGeometry(.012+Math.random()*.018,8,8),new THREE.MeshBasicMaterial({color:0x9bdce8,transparent:true,opacity:.25+Math.random()*.5}));dot.position.set((Math.random()-.5)*7,(Math.random()-.5)*5,(Math.random()-.5)*2-1);stars.add(dot);}
-    function resize(){const w=canvas.clientWidth||360,h=canvas.clientHeight||300;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
-    new ResizeObserver(resize).observe(canvas);resize();
-    let pointerX=0,pointerY=0;window.addEventListener('pointermove',e=>{pointerX=(e.clientX/innerWidth-.5)*.24;pointerY=(e.clientY/innerHeight-.5)*.12;},{passive:true});
+    const character=new THREE.Group();scene.add(character);
+    scene.add(new THREE.HemisphereLight(0xffffff,0xcbd9d4,2.1));
+    const key=new THREE.DirectionalLight(0xffffff,2.5);key.position.set(-4,6,8);scene.add(key);
+    const fill=new THREE.PointLight(0xd5eee6,1.4,22);fill.position.set(4,1,5);scene.add(fill);
+    const rim=new THREE.PointLight(0xc0dcd5,1.8,20);rim.position.set(-3,0,-4);scene.add(rim);
+    const soft=new THREE.MeshPhysicalMaterial({color:0xfafcfb,roughness:.34,metalness:0,clearcoat:.35,clearcoatRoughness:.35});
+    const dark=new THREE.MeshStandardMaterial({color:0x202827,roughness:.48});
+    function puff(x,y,z,sx,sy,sz,material=soft){const m=new THREE.Mesh(new THREE.SphereGeometry(1,48,36),material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);character.add(m);return m;}
+    // Rounded inflatable silhouette: head, torso, arms and feet.
+    const torso=puff(0,-.18,0,.91,1.22,.64);
+    const chest=puff(0,-.03,.12,.83,.94,.58);
+    const head=puff(0,1.38,0,.88,.66,.68);
+    puff(0,.88,0,.36,.25,.35);
+    const armL=puff(-1.03,.12,0,.34,.92,.37);armL.rotation.z=-.12;
+    const armR=puff(1.03,.12,0,.34,.92,.37);armR.rotation.z=.12;
+    puff(-1.08,-.78,.02,.28,.25,.31);puff(1.08,-.78,.02,.28,.25,.31);
+    puff(-.47,-1.47,.05,.38,.56,.42);puff(.47,-1.47,.05,.38,.56,.42);
+    puff(-.49,-1.88,.18,.42,.2,.48);puff(.49,-1.88,.18,.42,.2,.48);
+    // Signature simple face.
+    puff(-.29,1.42,.635,.055,.055,.035,dark);
+    puff(.29,1.42,.635,.055,.055,.035,dark);
+    const bridge=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.58,12),dark);bridge.rotation.z=Math.PI/2;bridge.position.set(0,1.42,.64);character.add(bridge);
+    // Soft floor shadow.
+    const shadow=new THREE.Mesh(new THREE.CircleGeometry(1.45,64),new THREE.MeshBasicMaterial({color:0xb8c9c3,transparent:true,opacity:.2}));
+    shadow.rotation.x=-Math.PI/2;shadow.scale.set(1.2,.42,1);shadow.position.set(0,-2.12,0);scene.add(shadow);
+    function resize(){const w=canvas.clientWidth||500,h=canvas.clientHeight||500;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+    if(window.ResizeObserver)new ResizeObserver(resize).observe(canvas);else window.addEventListener('resize',resize);resize();
+    let pointerX=0,pointerY=0,state='idle';
+    window.addEventListener('pointermove',e=>{pointerX=(e.clientX/window.innerWidth-.5)*.16;pointerY=(e.clientY/window.innerHeight-.5)*.08;},{passive:true});
+    window.addEventListener('baymax-state',e=>{state=e.detail||'idle';});
     const clock=new THREE.Clock();
-    function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();group.rotation.y+=(pointerX+Math.sin(t*.45)*.035-group.rotation.y)*.025;group.rotation.x+=(pointerY+Math.sin(t*.6)*.018-group.rotation.x)*.025;group.position.y=Math.sin(t*.8)*.07;ring.rotation.z=t*.08;ring2.rotation.z=-t*.055;stars.rotation.y=t*.012;renderer.render(scene,camera);}
+    function animate(){
+      requestAnimationFrame(animate);const t=clock.getElapsedTime();
+      const targetY=pointerX+Math.sin(t*.38)*.018;
+      character.rotation.y+=(targetY-character.rotation.y)*.025;
+      character.rotation.x+=(pointerY-character.rotation.x)*.025;
+      const breathe=1+Math.sin(t*1.35)*.008;
+      torso.scale.y=1.22*breathe;chest.scale.y=.94*breathe;
+      character.position.y=-.02+Math.sin(t*.85)*.035;
+      if(state==='listening'){character.rotation.y+=Math.sin(t*5)*.0015;character.position.y+=Math.sin(t*5)*.025;}
+      if(state==='thinking'){character.rotation.y+=Math.sin(t*2.2)*.003;}
+      if(state==='speaking'){character.position.y+=Math.sin(t*8)*.012;}
+      renderer.render(scene,camera);
+    }
     animate();
-  }catch(e){canvas.style.display='none';}
+  }catch(error){canvas.style.display='none';console.error('BAYMAX 3D error',error);}
 })();
