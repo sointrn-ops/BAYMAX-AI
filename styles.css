@@ -10,3 +10,20 @@
 @keyframes listen{50%{box-shadow:0 0 0 13px #d58e8e12}}@keyframes wave{to{transform:scaleY(.45);opacity:.55}}
 @media(max-width:850px){body{overflow:auto}.experience{height:auto;min-height:calc(100svh - 106px);grid-template-columns:1fr;grid-template-rows:minmax(430px,58svh) auto;gap:4px;padding:0 16px 15px}.character-stage{grid-row:1;min-height:430px}.scene-glow{width:100vw;height:100vw;top:42%}#baymaxCanvas{inset:0 0 17%;height:83%}.hello{bottom:9%}.state-pill{top:4%}.conversation{grid-row:2;max-width:520px;margin:0 auto 8px}.messages{max-height:18vh}.footer{padding:0 18px}.voice-controls{min-height:70px}}
 @media(max-width:480px){.topbar{height:62px;padding:0 14px}.brand strong{font-size:12px}.brand-symbol{width:31px;height:31px}.status{font-size:9px}.experience{grid-template-rows:minmax(390px,54svh) auto;min-height:calc(100svh - 91px);padding-inline:12px}.character-stage{min-height:390px}.hello h1{font-size:25px}.hello p{font-size:10px}.eyebrow{font-size:7px}.conversation{gap:9px}.voice-controls{border-radius:18px;padding:10px 12px}.mic-main{width:48px;height:48px}.footer{font-size:8px}.footer span:last-child{display:none}}
+
+/* Minimal BAYMAX experience: character first, one voice control only. */
+html,body{width:100%;height:100%;min-height:100%;overflow:hidden;background:#fff}
+body{background:radial-gradient(ellipse at 50% 48%,#fff 0%,#fff 58%,#f8f8f8 100%)}
+.topbar,.footer,.hello,.state-pill,.messages,.composer{display:none!important}
+.experience{width:100%;max-width:none;height:100svh;min-height:0;margin:0;padding:0;display:block}
+.scene-glow,.character-aura{display:none}
+.character-stage{position:absolute;inset:0;width:100%;height:100%;min-height:0;display:block}
+#baymaxCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.conversation{position:absolute;z-index:4;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);width:auto;margin:0;display:flex;align-items:center}
+.voice-controls{min-height:0;width:auto;padding:0;border:0;background:transparent;box-shadow:none;gap:0}
+.mic-main{width:58px;height:58px;background:#f4f4f4;color:#333;border:1px solid #e8e8e8;box-shadow:0 6px 24px #00000012}
+.mic-main:hover{background:#eee}
+.mic-main.listening{background:#e8e8e8;color:#111;box-shadow:0 0 0 9px #0000000c}
+.voice-copy,.voice-wave{display:none}
+@media(max-width:850px){.experience{height:100svh;min-height:0;display:block;padding:0}.character-stage{min-height:0}.conversation{max-width:none;margin:0;bottom:max(22px,env(safe-area-inset-bottom))}#baymaxCanvas{inset:0;height:100%}}
+@media(max-width:480px){.experience{min-height:0;grid-template-rows:none}.character-stage{min-height:0}.mic-main{width:54px;height:54px}}
