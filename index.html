@@ -1,116 +1,65 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#000000">
-<meta name="description" content="A small bouquet, with a heartfelt message.">
-<meta name="color-scheme" content="dark">
-<title>برای تو | LILY NOIR</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Vazirmatn:wght@300;400;500&display=swap');
-*{box-sizing:border-box}
-html,body,#canvas-container{width:100%;height:100%;margin:0;overflow:hidden;background:#000}
-body{position:fixed;inset:0;color:#f5eee9;font-family:'Vazirmatn',sans-serif}
-#canvas-container{position:absolute;inset:0;background:radial-gradient(ellipse 70% 65% at 50% 45%,#080608 0%,#030203 58%,#000 100%)}
-#webgl-canvas{display:block;width:100%;height:100%;outline:0;touch-action:pan-y;opacity:0;transition:opacity 1.8s ease}
-#portrait-frame-guide{display:none!important}
-#intro{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:28px;background:radial-gradient(ellipse at 50% 46%,rgba(62,23,39,.32) 0%,rgba(17,8,13,.72) 30%,#030203 72%,#000 100%);transition:opacity 1.4s ease,visibility 1.4s ease}#intro:before,#intro:after{content:'';position:absolute;inset:18px;border:1px solid rgba(164,105,124,.12);pointer-events:none}#intro:after{inset:25px;border-color:rgba(164,105,124,.06)}
-#intro.gone{opacity:0;visibility:hidden;pointer-events:none}
-.intro-inner{position:relative;width:min(100%,580px);text-align:center;transform:translateY(0);transition:transform 1.4s ease;padding:54px 24px}.eyebrow{font-family:'DM Sans',sans-serif;font-size:9px;letter-spacing:.3em;color:#a98b91;margin-bottom:44px;direction:ltr}.eyebrow span{color:#714653;padding:0 7px}.ornament{display:flex;align-items:center;justify-content:center;gap:13px;margin:0 auto 25px;color:#c39aa5;font-size:14px}.ornament i{display:block;width:42px;height:1px;background:linear-gradient(90deg,transparent,#805361)}.ornament i:last-child{transform:scaleX(-1)}.pretitle{font-size:13px;letter-spacing:.2em;color:#bd929e;font-weight:300;margin:0 0 15px}
-.eyebrow{font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:.34em;color:#a98b91;margin-bottom:32px;direction:ltr}
-.flower-mark{width:44px;height:44px;margin:0 auto 28px;border:1px solid #6f414e;border-radius:50%;display:grid;place-items:center;color:#d9b8bf;font-size:19px}
-h1{font-weight:300;font-size:clamp(29px,6.2vw,48px);line-height:1.8;margin:0 0 16px;letter-spacing:-.045em;color:#f4e9e9}h1 em{font-style:normal;color:#d4aeb8}
-.intro-copy{font-size:14px;font-weight:300;line-height:2.5;color:#b9a9ae;margin:0 auto 35px}
-#reveal-btn{display:inline-flex;align-items:center;justify-content:center;gap:24px;min-width:190px;border:1px solid #80505e;background:linear-gradient(110deg,rgba(66,27,42,.35),rgba(17,9,13,.25));color:#f1dfe3;padding:14px 22px;border-radius:2px;font:400 12px 'Vazirmatn',sans-serif;cursor:pointer;transition:background .3s,border-color .3s,transform .3s}#reveal-btn b{font:18px 'DM Sans',sans-serif;color:#d3aab5;font-weight:400}#reveal-btn:hover{transform:translateY(-2px);background:#29131c;border-color:#c08a99}.footnote{font:8px 'DM Sans',sans-serif;letter-spacing:.28em;color:#66505a;margin-top:45px;direction:ltr}
-#reveal-btn:hover{background:#29131c;border-color:#c08a99}
-#signature{position:fixed;z-index:3;bottom:calc(26px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;opacity:0;transform:translateY(8px);transition:opacity 1.2s ease,transform 1.2s ease;pointer-events:none}
-#signature.visible{opacity:1;transform:translateY(0);pointer-events:auto}
-#letter-btn{background:rgba(0,0,0,.42);border:1px solid rgba(195,151,162,.42);color:#e8d5d9;padding:10px 19px;font:300 11px 'Vazirmatn',sans-serif;letter-spacing:.02em;cursor:pointer;backdrop-filter:blur(8px)}
-#letter{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s;backdrop-filter:blur(8px)}
-#letter.open{opacity:1;visibility:visible}
-.letter-paper{width:min(100%,420px);padding:38px 28px 30px;border:1px solid #573541;background:linear-gradient(145deg,#160d12,#090609);text-align:center;box-shadow:0 24px 90px #000}
-.letter-kicker{font:10px 'DM Sans',sans-serif;letter-spacing:.28em;color:#a77b87;direction:ltr}
-.letter-paper p{font-size:14px;line-height:2.6;font-weight:300;color:#e5d7da;margin:24px 0}
-#close-letter{border:0;border-top:1px solid #51313b;background:none;color:#b997a0;padding:13px 24px 0;font:11px 'Vazirmatn',sans-serif;cursor:pointer}
-@media(max-height:600px){.intro-inner{padding:18px}.eyebrow{margin-bottom:18px}.ornament{margin-bottom:12px}.pretitle{margin-bottom:6px}h1{font-size:27px;margin-bottom:8px}.intro-copy{margin-bottom:12px}.footnote{margin-top:18px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090d14">
+  <meta name="description" content="BAYMAX AI — دستیار هوشمند شخصی، آرام و همیشه در دسترس.">
+  <title>BAYMAX AI — دستیار هوشمند تو</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-<div id="canvas-container"><canvas id="webgl-canvas" role="img" aria-label="دسته‌گلی سه‌بعدی از لیلیوم‌های سفید و زرشکی، در حال حرکت آرام روی پس‌زمینه‌ای مشکی"></canvas><div id="portrait-frame-guide"></div></div>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="BAYMAX AI">
+      <span class="brand-mark"><span></span><span></span></span>
+      <span><strong>BAYMAX</strong><small>PERSONAL AI</small></span>
+    </a>
+    <div class="top-actions">
+      <span class="status"><i></i> آماده به کار</span>
+      <button class="icon-btn" id="soundToggle" title="فعال یا غیرفعال کردن صدا" aria-label="فعال یا غیرفعال کردن صدا"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+      <button class="icon-btn" id="clearChat" title="گفت‌وگوی جدید" aria-label="گفت‌وگوی جدید"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+    </div>
+  </header>
 
-<section id="intro" aria-label="پیش‌درآمد هدیه">
-  <div class="intro-inner">
-    <div class="eyebrow">LILY NOIR <span>—</span> A GIFT IN BLOOM</div>
-    <div class="ornament" aria-hidden="true"><i></i><span>✦</span><i></i></div>
-    <p class="pretitle">برای تو</p>
-    <h1>زیبایی، گاهی<br><em>در ساده‌ترین هدیه‌هاست.</em></h1>
-    <p class="intro-copy">برای کسی که حضورش،<br>دنیا را کمی روشن‌تر می‌کند.</p>
-    <button id="reveal-btn" type="button"><span>تماشای دسته‌گل</span><b>←</b></button>
-    <div class="footnote">A MOMENT MADE JUST FOR YOU</div>
-  </div>
-</section>
+  <main class="stage">
+    <section class="hero" aria-label="دستیار BAYMAX">
+      <div class="orb-wrap">
+        <div class="orb-halo"></div>
+        <canvas id="baymaxCanvas" aria-label="مدل سه‌بعدی دستیار BAYMAX"></canvas>
+        <div class="orb-caption"><span class="pulse-dot"></span><span id="orbState">در انتظار فرمان تو</span></div>
+      </div>
+      <div class="intro">
+        <p class="eyebrow">YOUR PERSONAL AI COMPANION</p>
+        <h1>سلام، من <span>بی‌مکس</span> هستم.</h1>
+        <p class="subline">برای فکر کردن، یاد گرفتن و انجام دادن کارها کنارتم.</p>
+      </div>
+    </section>
 
-<div id="signature"><button id="letter-btn" type="button">یک پیام کوچک برای تو</button></div>
-
-<div id="letter" role="dialog" aria-modal="true" aria-labelledby="letter-title">
-  <div class="letter-paper">
-    <div class="letter-kicker" id="letter-title">A NOTE FOR YOU</div>
-    <p>بعضی آدم‌ها، بی‌آنکه خودشان بدانند،<br>به روزهای معمولی رنگ و معنا می‌دهند.<br>این گل‌ها فقط بهانه‌ای کوچک‌اند<br>برای گفتنِ اینکه حضورت ارزشمند است.<br>امیدوارم همیشه دلت به زیبایی همین گل‌ها باشد.</p>
-    <button id="close-letter" type="button">بستن</button>
-  </div>
-</div>
-
-<script src="three.min.js"></script>
-<script src="OrbitControls.js"></script>
-<script src="lily_botanical.js?v=render-recovery-20261204-4"></script>
-<script>
-(() => {
-  function showEngineError(message) {
-    let panel = document.getElementById('engine-error');
-    if (!panel) {
-      panel = document.createElement('div');
-      panel.id = 'engine-error';
-      panel.style.cssText = 'position:fixed;z-index:20;left:16px;right:16px;bottom:18px;max-width:680px;margin:auto;padding:14px 16px;background:rgba(28,8,15,.96);border:1px solid #a34d68;color:#ffe8ef;font:12px/1.9 Vazirmatn,sans-serif;text-align:center;direction:rtl;white-space:pre-wrap;overflow-wrap:anywhere';
-      document.body.appendChild(panel);
-    }
-    panel.textContent = 'موتور نمایش گل اجرا نشد. خطا: ' + String(message).slice(0, 260);
-  }
-  window.addEventListener('error', event => {
-    if (event && (event.message || event.filename)) {
-      showEngineError((event.message || 'خطای بارگذاری فایل') + (event.filename ? ' — ' + event.filename.split('/').pop() : '') + (event.lineno ? ':' + event.lineno : ''));
-    }
-  });
-  window.addEventListener('unhandledrejection', event => {
-    showEngineError(event.reason && (event.reason.message || event.reason) || 'خطای ناشناخته در اجرای موتور');
-  });
-  window.addEventListener('DOMContentLoaded', () => {
-    if (!window.THREE) showEngineError('فایل three.min.js بارگذاری نشده است.');
-    else if (!THREE.OrbitControls) showEngineError('فایل OrbitControls.js بارگذاری نشده است.');
-  });
-})();
-</script>
-<script>
-(() => {
-  const intro = document.getElementById('intro');
-  const canvas = document.getElementById('webgl-canvas');
-  const signature = document.getElementById('signature');
-  const letter = document.getElementById('letter');
-  document.getElementById('reveal-btn').addEventListener('click', () => {
-    intro.classList.add('gone');
-    canvas.style.opacity = '1';
-    window.setTimeout(() => signature.classList.add('visible'), 950);
-  });
-  document.getElementById('letter-btn').addEventListener('click', () => letter.classList.add('open'));
-  document.getElementById('close-letter').addEventListener('click', () => letter.classList.remove('open'));
-  letter.addEventListener('click', event => {
-    if (event.target === letter) letter.classList.remove('open');
-  });
-  window.addEventListener('keydown', event => {
-    if (event.key === 'Escape') letter.classList.remove('open');
-  });
-})();
-</script>
+    <section class="chat-panel" aria-label="گفت‌وگو با بی‌مکس">
+      <div class="chat-heading"><div><span class="heading-dot"></span><strong>گفت‌وگو با BAYMAX</strong></div><span class="secure-label">ارتباط امن</span></div>
+      <div class="messages" id="messages" aria-live="polite">
+        <article class="message assistant"><div class="avatar-mini">B</div><div class="bubble"><p>سلام! من بی‌مکسم. چه کاری از دستم برمیاد؟</p><time>همین الان</time></div></article>
+      </div>
+      <div class="suggestions" id="suggestions">
+        <button type="button" class="suggestion">برنامه‌نویسی رو بهم یاد بده</button>
+        <button type="button" class="suggestion">امروز چه کاری انجام بدم؟</button>
+        <button type="button" class="suggestion">یک ایده خلاقانه دارم</button>
+      </div>
+      <form class="composer" id="chatForm">
+        <button class="tool-btn mic-btn" id="micButton" type="button" title="صحبت کن" aria-label="صحبت کن"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button>
+        <textarea id="messageInput" rows="1" maxlength="4000" placeholder="پیامت رو برای بی‌مکس بنویس..." aria-label="متن پیام"></textarea>
+        <button class="send-btn" id="sendButton" type="submit" aria-label="ارسال پیام"><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button>
+      </form>
+      <div class="composer-foot"><span id="voiceStatus">برای صحبت، دکمه میکروفون را بزن</span><span>Enter برای ارسال · Shift + Enter برای خط جدید</span></div>
+    </section>
+  </main>
+  <footer class="footer"><span>BAYMAX AI <b>·</b> ساخته‌شده برای کمک، نه جایگزینی فکر تو</span><span id="connectionLabel">نسخه آزمایشی</span></footer>
+  <script src="./three.min.js"></script>
+  <script src="./orb.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>
